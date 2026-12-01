@@ -354,7 +354,7 @@
         {
           "n": 7,
           "enunciado": "Resuelve y comprueba con la multiplicación:",
-          "visual": "🌸🌸🌸 🌸🌸🌸 🌸🌸🌸",
+          "visual": "🌸🌸🌸 🌸🌸🌸 🌸🌸🌸 🌸🌸🌸",
           "pregunta": "12 ÷ 3 = ?  → 3 × ? = 12",
           "respuesta": "12 ÷ 3 = 4; 3 × 4 = 12",
           "tipo_respuesta": "division_y_multiplicacion",
@@ -366,7 +366,7 @@
         {
           "n": 8,
           "enunciado": "Resuelve y comprueba con la multiplicación:",
-          "visual": "🌸🌸🌸🌸 🌸🌸🌸🌸 🌸🌸🌸🌸",
+          "visual": "🌸🌸🌸🌸 🌸🌸🌸🌸 🌸🌸🌸🌸 🌸🌸🌸🌸",
           "pregunta": "16 ÷ 4 = ?  → 4 × ? = 16",
           "respuesta": "16 ÷ 4 = 4; 4 × 4 = 16",
           "tipo_respuesta": "division_y_multiplicacion",
