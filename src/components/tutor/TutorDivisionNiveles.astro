@@ -1,0 +1,384 @@
+
+---
+// src/components/tutor/TutorDivisionNiveles.astro
+interface Props {
+  dividendo?: number;
+  divisor?: number;
+}
+const { dividendo = 24, divisor = 6 } = Astro.props;
+
+const nombres = ['Sof&iacute;a', 'Tom&aacute;s', 'Martina', 'Lucas', 'Catalina', 'Diego', 'Valentina', 'Mateo'];
+const nombresAMostrar = nombres.slice(0, divisor);
+---
+<div class="tutor-division" id="tutor-division" data-dividendo={dividendo} data-divisor={divisor} data-nombres={encodeURIComponent(JSON.stringify(nombresAMostrar))}>
+  <div class="tutor-header">
+    <h2>Agrupa las cartas</h2>
+    <p>Objetivo: Forma grupos de <strong>{dividendo / divisor}</strong> cartas dibujando un c&iacute;rculo con el mouse.</p>
+  </div>
+
+  <!-- El ejercicio visible -->
+  <div class="tutor-operacion" id="operacion">
+    {dividendo} &divide; {divisor} = ?
+  </div>
+
+  <div class="tutor-zona" id="zona-interactiva">
+    <div class="mazo-container">
+      <h3>Cartas sueltas (<span id="contador-mazo">{dividendo}</span>)</h3>
+      <div class="mazo" id="mazo"></div>
+    </div>
+
+    <!-- Canvas para dibujar -->
+    <canvas id="canvas-dibujo" class="canvas-dibujo"></canvas>
+
+    <!-- Grupos formados -->
+    <div class="grupos-container" id="grupos-container"></div>
+  </div>
+
+  <div class="acciones">
+    <button id="btn-deshecer" class="btn-secundario" disabled>Deshacer &uacute;ltimo grupo</button>
+    <button id="btn-reiniciar" class="btn-secundario">Reiniciar todo</button>
+    <button id="btn-comprobar" class="btn-principal">Comprobar</button>
+  </div>
+
+  <div id="feedback" class="feedback" hidden></div>
+</div>
+
+<script>
+  function iniciarTutorDivision() {
+    const contenedor = document.getElementById('tutor-division');
+    if (!contenedor) return;
+
+    const dividendo = parseInt(contenedor.dataset.dividendo || '24');
+    const divisor = parseInt(contenedor.dataset.divisor || '6');
+    const tamanoGrupo = dividendo / divisor; // Cuántas cartas debe tener cada grupo
+    
+    const nombresJSON = contenedor.dataset.nombres;
+    const nombres = nombresJSON ? JSON.parse(decodeURIComponent(nombresJSON)) : ['Amigo'];
+
+    let cartasEnMazo = dividendo;
+    let grupos: string[][] = []; 
+    
+    const elContadorMazo = document.getElementById('contador-mazo');
+    const elMazo = document.getElementById('mazo');
+    const elGruposContainer = document.getElementById('grupos-container');
+    const elFeedback = document.getElementById('feedback');
+    const btnComprobar = document.getElementById('btn-comprobar');
+    const btnDeshecer = document.getElementById('btn-deshecer');
+    const btnReiniciar = document.getElementById('btn-reiniciar');
+    const canvas = document.getElementById('canvas-dibujo') as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d')!;
+
+    const svgCarta = `
+      <svg width="24" height="32" viewBox="0 0 24 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="22" height="30" rx="3" fill="white" stroke="#CBD5E1" stroke-width="2"/>
+        <path d="M12 8L14.5 12.5L12 17L9.5 12.5L12 8Z" fill="#8B5CF6"/>
+      </svg>
+    `;
+
+    function ajustarCanvas() {
+      const zona = document.getElementById('zona-interactiva');
+      if (!zona) return;
+      const rect = zona.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      canvas.style.position = 'absolute';
+      canvas.style.top = '0';
+      canvas.style.left = '0';
+    }
+
+    function renderizar() {
+      if (elContadorMazo) elContadorMazo.textContent = cartasEnMazo.toString();
+      
+      // Renderizar mazo suelto
+      if (elMazo) {
+        elMazo.innerHTML = '';
+        for (let i = 0; i < cartasEnMazo; i++) {
+          const carta = document.createElement('div');
+          carta.className = 'carta carta-suelta';
+          carta.dataset.id = `carta-${Date.now()}-${i}`;
+          carta.innerHTML = svgCarta;
+          elMazo.appendChild(carta);
+        }
+      }
+
+      // Renderizar grupos
+      if (elGruposContainer) {
+        elGruposContainer.innerHTML = '';
+        grupos.forEach((grupo, index) => {
+          const grupoDiv = document.createElement('div');
+          grupoDiv.className = 'grupo';
+          grupoDiv.innerHTML = `
+            <div class="grupo-header">Grupo ${index + 1} (${grupo.length} cartas)</div>
+            <div class="grupo-contenido">
+              ${grupo.map(() => svgCarta).join('')}
+            </div>
+          `;
+          elGruposContainer.appendChild(grupoDiv);
+        });
+      }
+      
+      // Actualizar estado del botón deshacer
+      if (btnDeshecer) {
+        btnDeshecer.disabled = grupos.length === 0;
+        btnDeshecer.style.opacity = grupos.length === 0 ? '0.5' : '1';
+      }
+    }
+
+    let isDrawing = false;
+    let puntos: { x: number, y: number }[] = [];
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDrawing = true;
+      puntos = [];
+      const rect = canvas.getBoundingClientRect();
+      puntos.push({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+      ctx.beginPath();
+      ctx.moveTo(puntos[0].x, puntos[0].y);
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDrawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const p = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      puntos.push(p);
+      ctx.lineTo(p.x, p.y);
+      ctx.strokeStyle = '#8B5CF6';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('mouseup', () => {
+      isDrawing = false;
+      procesarTrazo();
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      if (isDrawing) {
+        isDrawing = false;
+        procesarTrazo();
+      }
+    });
+
+    function procesarTrazo() {
+      if (puntos.length < 5) return;
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      puntos.forEach(p => {
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x);
+        maxY = Math.max(maxY, p.y);
+      });
+
+      const cartasSueltas = Array.from(document.querySelectorAll('.carta-suelta'));
+      const cartasAtrapadas: string[] = [];
+
+      cartasSueltas.forEach((carta: Element) => {
+        const rect = carta.getBoundingClientRect();
+        const canvasRect = canvas.getBoundingClientRect();
+        const cartaX = rect.left - canvasRect.left + rect.width / 2;
+        const cartaY = rect.top - canvasRect.top + rect.height / 2;
+
+        if (cartaX >= minX && cartaX <= maxX && cartaY >= minY && cartaY <= maxY) {
+          cartasAtrapadas.push((carta as HTMLElement).dataset.id || '');
+        }
+      });
+
+      if (cartasAtrapadas.length > 0) {
+        grupos.push(cartasAtrapadas);
+        cartasEnMazo -= cartasAtrapadas.length;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        renderizar();
+        elFeedback.hidden = true;
+      }
+    }
+
+    // DESHACER ÚLTIMO GRUPO
+    btnDeshecer?.addEventListener('click', () => {
+      const ultimoGrupo = grupos.pop();
+      if (ultimoGrupo) {
+        cartasEnMazo += ultimoGrupo.length; // Devolver cartas al mazo
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        renderizar();
+        elFeedback.hidden = true;
+      }
+    });
+
+    btnReiniciar?.addEventListener('click', () => {
+      grupos = [];
+      cartasEnMazo = dividendo;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      elFeedback.hidden = true;
+      const op = document.getElementById('operacion');
+      if (op) op.innerHTML = `${dividendo} &divide; ${divisor} = ?`;
+      renderizar();
+    });
+
+    btnComprobar?.addEventListener('click', () => {
+      const cantidades = grupos.map(g => g.length);
+      const todosIguales = cantidades.every(c => c === tamanoGrupo);
+      const gruposEsperados = divisor; // Ej. 24 / 4 = 6 grupos
+
+      if (cartasEnMazo > 0) {
+        elFeedback.className = 'feedback error';
+        elFeedback.innerHTML = '<strong>Faltan cartas</strong> Todavía te quedan cartas sueltas. Agrúpalas todas.';
+        elFeedback.hidden = false;
+      } else if (todosIguales && grupos.length === gruposEsperados) {
+        elFeedback.className = 'feedback exito';
+        elFeedback.innerHTML = `<strong>¡Excelente!</strong> Has formado ${grupos.length} grupos de ${tamanoGrupo} cartas.<br><br><strong>${dividendo} &divide; ${divisor} = ${tamanoGrupo}</strong>`;
+        elFeedback.hidden = false;
+        const op = document.getElementById('operacion');
+        if (op) op.innerHTML = `${dividendo} &divide; ${divisor} = <span style="color:#10B981">${tamanoGrupo}</span>`;
+      } else {
+        elFeedback.className = 'feedback error';
+        elFeedback.innerHTML = '<strong>Intenta de nuevo</strong> Revisa si todos tus grupos tienen la misma cantidad de cartas.';
+        elFeedback.hidden = false;
+      }
+    });
+
+    ajustarCanvas();
+    renderizar();
+    window.addEventListener('resize', ajustarCanvas);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarTutorDivision);
+  } else {
+    iniciarTutorDivision();
+  }
+</script>
+
+
+<style>
+  .tutor-division {
+    background: #F9FAFB;
+    border: 2px solid #E5E7EB;
+    border-radius: 16px;
+    padding: 1.5rem;
+    max-width: 800px;
+    margin: 2rem auto;
+    font-family: 'Nunito', system-ui, sans-serif;
+  }
+  .tutor-header h2 { margin: 0 0 0.5rem 0; color: #1F2937; }
+  .tutor-header p { margin: 0 0 1.5rem 0; color: #6B7280; }
+  .tutor-operacion {
+    font-size: 2.5rem;
+    font-weight: 800;
+    text-align: center;
+    color: #8B5CF6;
+    margin-bottom: 1.5rem;
+    background: white;
+    padding: 1rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  /* El contenedor principal donde vive el canvas */
+  .tutor-zona {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    min-height: 300px;
+  }
+
+  /* EL CANVAS POR ENCIMA DE TODO PARA DIBUJAR */
+  .canvas-dibujo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    z-index: 100; /* Prioridad máxima para dibujar */
+  }
+
+  /* EL MAZO Y CARTAS NO CAPTURAN EL MOUSE */
+  .mazo-container {
+    background: #F3F4F6;
+    padding: 1rem;
+    border-radius: 12px;
+    text-align: center;
+    min-height: 100px;
+    pointer-events: none; /* Deja pasar el mouse al canvas */
+  }
+  .mazo-container h3 { margin: 0 0 0.5rem 0; font-size: 1rem; color: #4B5563; }
+  .mazo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .carta {
+    display: flex;
+    transition: transform 0.1s;
+    pointer-events: none;
+  }
+  
+  /* LOS GRUPOS FORMADOS */
+  .grupos-container {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    z-index: 10;
+  }
+  .grupo {
+    background: white;
+    border: 2px dashed #8B5CF6;
+    border-radius: 12px;
+    padding: 1rem;
+    min-width: 100px;
+    text-align: center;
+  }
+  .grupo-header {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #8B5CF6;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+  }
+  .grupo-contenido {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    justify-content: center;
+    min-height: 32px;
+    margin-bottom: 0.5rem;
+  }
+  
+  /* ACCIONES (Botones) con z-index mayor que el canvas */
+  .acciones {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+    position: relative;
+    z-index: 200; /* Por encima del canvas para que se puedan hacer clic */
+  }
+  .btn-principal, .btn-secundario {
+    padding: 0.75rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-principal { background: #10B981; color: white; }
+  .btn-principal:hover { background: #059669; }
+  .btn-secundario { background: #F3F4F6; color: #4B5563; }
+  .btn-secundario:hover { background: #E5E7EB; }
+  
+  .feedback {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 200;
+  }
+  .feedback.exito { background: #D1FAE5; color: #065F46; border: 1px solid #10B981; }
+  .feedback.error { background: #FEE2E2; color: #991B1B; border: 1px solid #EF4444; }
+</style>
