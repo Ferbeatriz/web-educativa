@@ -1,4 +1,3 @@
-
 ---
 // src/components/tutor/TutorDivisionNiveles.astro
 interface Props {
@@ -7,7 +6,7 @@ interface Props {
 }
 const { dividendo = 24, divisor = 6 } = Astro.props;
 
-const nombres = ['Sof&iacute;a', 'Tom&aacute;s', 'Martina', 'Lucas', 'Catalina', 'Diego', 'Valentina', 'Mateo'];
+const nombres = ['Sofia', 'Tomas', 'Martina', 'Lucas', 'Catalina', 'Diego', 'Valentina', 'Mateo'];
 const nombresAMostrar = nombres.slice(0, divisor);
 ---
 <div class="tutor-division" id="tutor-division" data-dividendo={dividendo} data-divisor={divisor} data-nombres={encodeURIComponent(JSON.stringify(nombresAMostrar))}>
@@ -16,7 +15,6 @@ const nombresAMostrar = nombres.slice(0, divisor);
     <p>Objetivo: Forma grupos de <strong>{dividendo / divisor}</strong> cartas dibujando un c&iacute;rculo con el mouse.</p>
   </div>
 
-  <!-- El ejercicio visible -->
   <div class="tutor-operacion" id="operacion">
     {dividendo} &divide; {divisor} = ?
   </div>
@@ -27,10 +25,8 @@ const nombresAMostrar = nombres.slice(0, divisor);
       <div class="mazo" id="mazo"></div>
     </div>
 
-    <!-- Canvas para dibujar -->
     <canvas id="canvas-dibujo" class="canvas-dibujo"></canvas>
 
-    <!-- Grupos formados -->
     <div class="grupos-container" id="grupos-container"></div>
   </div>
 
@@ -50,13 +46,13 @@ const nombresAMostrar = nombres.slice(0, divisor);
 
     const dividendo = parseInt(contenedor.dataset.dividendo || '24');
     const divisor = parseInt(contenedor.dataset.divisor || '6');
-    const tamanoGrupo = dividendo / divisor; // Cuántas cartas debe tener cada grupo
+    const tamanoGrupo = dividendo / divisor;
     
     const nombresJSON = contenedor.dataset.nombres;
     const nombres = nombresJSON ? JSON.parse(decodeURIComponent(nombresJSON)) : ['Amigo'];
 
     let cartasEnMazo = dividendo;
-    let grupos: string[][] = []; 
+    let grupos: number[] = []; // Guardamos solo la cantidad de cartas
     
     const elContadorMazo = document.getElementById('contador-mazo');
     const elMazo = document.getElementById('mazo');
@@ -104,14 +100,14 @@ const nombresAMostrar = nombres.slice(0, divisor);
       // Renderizar grupos
       if (elGruposContainer) {
         elGruposContainer.innerHTML = '';
-        grupos.forEach((grupo, index) => {
+        grupos.forEach((cantidadCartas, index) => {
           const grupoDiv = document.createElement('div');
           grupoDiv.className = 'grupo';
+          const contenidoSVG = Array(cantidadCartas).fill(svgCarta).join('');
+          
           grupoDiv.innerHTML = `
-            <div class="grupo-header">Grupo ${index + 1} (${grupo.length} cartas)</div>
-            <div class="grupo-contenido">
-              ${grupo.map(() => svgCarta).join('')}
-            </div>
+            <div class="grupo-header">Grupo ${index + 1} (${cantidadCartas} cartas)</div>
+            <div class="grupo-contenido">${contenidoSVG}</div>
           `;
           elGruposContainer.appendChild(grupoDiv);
         });
@@ -124,9 +120,46 @@ const nombresAMostrar = nombres.slice(0, divisor);
       }
     }
 
-    let isDrawing = false;
+    function lanzarFeedbackCorrecto(x: number, y: number) {
+      const texto = document.createElement('div');
+      texto.className = 'feedback-flotante';
+      texto.textContent = '¡EXCELENTE! 🌟';
+      texto.style.left = `${x}px`;
+      texto.style.top = `${y}px`;
+      document.body.appendChild(texto);
+
+      const iconos = ['⭐', '✨', '🌟', '💫', '🟢'];
+      
+      for (let i = 0; i < 12; i++) {
+        const particula = document.createElement('div');
+        particula.className = 'particula';
+        particula.textContent = iconos[Math.floor(Math.random() * iconos.length)];
+        particula.style.left = `${x}px`;
+        particula.style.top = `${y}px`;
+        particula.style.transform = 'translate(-50%, -50%)';
+        document.body.appendChild(particula);
+
+        const angulo = Math.random() * Math.PI * 2;
+        const distancia = 60 + Math.random() * 100;
+        const dirX = Math.cos(angulo) * distancia;
+        const dirY = Math.sin(angulo) * distancia;
+
+        requestAnimationFrame(() => {
+          particula.style.transform = `translate(${dirX}px, ${dirY}px) scale(0)`;
+          particula.style.opacity = '0';
+        });
+      }
+
+      setTimeout(() => {
+        texto.remove();
+        document.querySelectorAll('.particula').forEach(el => el.remove());
+      }, 2500);
+    }
+
+     let isDrawing = false;
     let puntos: { x: number, y: number }[] = [];
 
+    // 1. Mousedown: Inicia el dibujo (Solo dentro del canvas)
     canvas.addEventListener('mousedown', (e) => {
       isDrawing = true;
       puntos = [];
@@ -136,7 +169,8 @@ const nombresAMostrar = nombres.slice(0, divisor);
       ctx.moveTo(puntos[0].x, puntos[0].y);
     });
 
-    canvas.addEventListener('mousemove', (e) => {
+    // 2. Mousemove: Dibuja (Escuchando en toda la ventana)
+    window.addEventListener('mousemove', (e) => {
       if (!isDrawing) return;
       const rect = canvas.getBoundingClientRect();
       const p = { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -147,18 +181,20 @@ const nombresAMostrar = nombres.slice(0, divisor);
       ctx.stroke();
     });
 
-    canvas.addEventListener('mouseup', () => {
+    // 3. Mouseup: Termina el dibujo (Escuchando en toda la ventana)
+    window.addEventListener('mouseup', () => {
+      if (!isDrawing) return;
       isDrawing = false;
       procesarTrazo();
     });
-
-    canvas.addEventListener('mouseleave', () => {
+    
+    // (Opcional) Si el mouse sale de la ventana del navegador, también terminamos el trazo
+    window.addEventListener('mouseleave', () => {
       if (isDrawing) {
         isDrawing = false;
         procesarTrazo();
       }
     });
-
     function procesarTrazo() {
       if (puntos.length < 5) return;
 
@@ -185,7 +221,15 @@ const nombresAMostrar = nombres.slice(0, divisor);
       });
 
       if (cartasAtrapadas.length > 0) {
-        grupos.push(cartasAtrapadas);
+        // Animación
+        if (cartasAtrapadas.length === tamanoGrupo) {
+          const centroX = (minX + maxX) / 2;
+          const centroY = (minY + maxY) / 2;
+          const canvasRect = canvas.getBoundingClientRect();
+          lanzarFeedbackCorrecto(centroX + canvasRect.left, centroY + canvasRect.top);
+        }
+
+        grupos.push(cartasAtrapadas.length);
         cartasEnMazo -= cartasAtrapadas.length;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         renderizar();
@@ -193,11 +237,11 @@ const nombresAMostrar = nombres.slice(0, divisor);
       }
     }
 
-    // DESHACER ÚLTIMO GRUPO
+    // EVENTO DEL BOTÓN DESHACER (Faltaba en tu archivo)
     btnDeshecer?.addEventListener('click', () => {
       const ultimoGrupo = grupos.pop();
       if (ultimoGrupo) {
-        cartasEnMazo += ultimoGrupo.length; // Devolver cartas al mazo
+        cartasEnMazo += ultimoGrupo;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         renderizar();
         elFeedback.hidden = true;
@@ -215,9 +259,8 @@ const nombresAMostrar = nombres.slice(0, divisor);
     });
 
     btnComprobar?.addEventListener('click', () => {
-      const cantidades = grupos.map(g => g.length);
-      const todosIguales = cantidades.every(c => c === tamanoGrupo);
-      const gruposEsperados = divisor; // Ej. 24 / 4 = 6 grupos
+      const todosIguales = grupos.every(c => c === tamanoGrupo);
+      const gruposEsperados = divisor;
 
       if (cartasEnMazo > 0) {
         elFeedback.className = 'feedback error';
@@ -248,9 +291,11 @@ const nombresAMostrar = nombres.slice(0, divisor);
   }
 </script>
 
-
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+
   .tutor-division {
+    position: relative; 
     background: #F9FAFB;
     border: 2px solid #E5E7EB;
     border-radius: 16px;
@@ -273,7 +318,6 @@ const nombresAMostrar = nombres.slice(0, divisor);
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   }
   
-  /* El contenedor principal donde vive el canvas */
   .tutor-zona {
     position: relative;
     display: flex;
@@ -282,7 +326,6 @@ const nombresAMostrar = nombres.slice(0, divisor);
     min-height: 300px;
   }
 
-  /* EL CANVAS POR ENCIMA DE TODO PARA DIBUJAR */
   .canvas-dibujo {
     position: absolute;
     top: 0;
@@ -290,17 +333,16 @@ const nombresAMostrar = nombres.slice(0, divisor);
     width: 100%;
     height: 100%;
     cursor: crosshair;
-    z-index: 100; /* Prioridad máxima para dibujar */
+    z-index: 100;
   }
 
-  /* EL MAZO Y CARTAS NO CAPTURAN EL MOUSE */
   .mazo-container {
     background: #F3F4F6;
     padding: 1rem;
     border-radius: 12px;
     text-align: center;
     min-height: 100px;
-    pointer-events: none; /* Deja pasar el mouse al canvas */
+    pointer-events: none;
   }
   .mazo-container h3 { margin: 0 0 0.5rem 0; font-size: 1rem; color: #4B5563; }
   .mazo {
@@ -315,7 +357,6 @@ const nombresAMostrar = nombres.slice(0, divisor);
     pointer-events: none;
   }
   
-  /* LOS GRUPOS FORMADOS */
   .grupos-container {
     display: flex;
     gap: 1rem;
@@ -347,14 +388,13 @@ const nombresAMostrar = nombres.slice(0, divisor);
     margin-bottom: 0.5rem;
   }
   
-  /* ACCIONES (Botones) con z-index mayor que el canvas */
   .acciones {
     display: flex;
     gap: 1rem;
     justify-content: center;
     margin-top: 1.5rem;
     position: relative;
-    z-index: 200; /* Por encima del canvas para que se puedan hacer clic */
+    z-index: 200;
   }
   .btn-principal, .btn-secundario {
     padding: 0.75rem 1.5rem;
@@ -369,6 +409,7 @@ const nombresAMostrar = nombres.slice(0, divisor);
   .btn-principal:hover { background: #059669; }
   .btn-secundario { background: #F3F4F6; color: #4B5563; }
   .btn-secundario:hover { background: #E5E7EB; }
+  .btn-secundario:disabled { opacity: 0.5; cursor: not-allowed; }
   
   .feedback {
     margin-top: 1.5rem;
@@ -381,4 +422,35 @@ const nombresAMostrar = nombres.slice(0, divisor);
   }
   .feedback.exito { background: #D1FAE5; color: #065F46; border: 1px solid #10B981; }
   .feedback.error { background: #FEE2E2; color: #991B1B; border: 1px solid #EF4444; }
+
+  .feedback-flotante {
+    position: fixed;
+    font-family: 'Fredoka One', 'Comic Sans MS', cursive, sans-serif;
+    font-size: 2.5rem;
+    color: #FFF;
+    -webkit-text-stroke: 2px #10B981;
+    text-shadow: 0px 4px 0px #047857;
+    background: linear-gradient(135deg, #34D399, #059669);
+    padding: 10px 30px;
+    border-radius: 50px;
+    border: 3px solid white;
+    box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4);
+    pointer-events: none;
+    animation: flotarArriba 2.5s ease-out forwards;
+    z-index: 9999;
+  }
+
+  @keyframes flotarArriba {
+    0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+    20% { transform: translate(-50%, -80%) scale(1.1); opacity: 1; }
+    100% { transform: translate(-50%, -150%) scale(1); opacity: 0; }
+  }
+
+  .particula {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.5rem;
+    transition: all 1.5s ease-out;
+    z-index: 9998;
+  }
 </style>
