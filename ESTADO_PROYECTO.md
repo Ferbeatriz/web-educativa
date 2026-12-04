@@ -428,7 +428,18 @@ web-educativa/
 
 ---
 ## ✅ Estado actual 
+## ✅ Actualización 2026-12-03 (Simulador de Agrupación con Canvas)
 
+**Lo que se logró:**
+- **Nuevo componente:** `TutorDivisionNiveles.astro` que permite a la alumna dibujar círculos con el mouse para agrupar cartas.
+- **Interacción:** El sistema detecta las cartas dentro del trazo (bounding box) y las mueve a un "Grupo".
+- **Feedback:** Al agrupar la cantidad correcta, se lanza una animación de "¡EXCELENTE!" con partículas.
+- **Botón Deshacer:** Permite eliminar el último grupo formado y devolver las cartas al mazo, sin borrar el progreso anterior.
+- **UX:** Se solucionó el problema de "pérdida de trazo" al salir de los márgenes del canvas (los eventos ahora se escuchan en `window`).
+
+**Pendientes para la próxima sesión:**
+- Integrar este simulador a la lección real (`division-reparto-3basico.json` o crear una nueva).
+- Avanzar con la Semana 6 del Mes 2 (Página pública).
 
 ## ✅ Actualización 2026-11-28 (Cierre Semana 5 - Informe PDF)
 

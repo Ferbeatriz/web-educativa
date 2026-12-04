@@ -12,7 +12,7 @@ const nombresAMostrar = nombres.slice(0, divisor);
 <div class="tutor-division" id="tutor-division" data-dividendo={dividendo} data-divisor={divisor} data-nombres={encodeURIComponent(JSON.stringify(nombresAMostrar))}>
   <div class="tutor-header">
     <h2>Agrupa las cartas</h2>
-    <p>Objetivo: Forma grupos de <strong>{dividendo / divisor}</strong> cartas dibujando un c&iacute;rculo con el mouse.</p>
+    <p>Objetivo: Forma grupos de <strong>{dividendo / divisor}</strong> {dividendo > 30 ? 'puntos' : 'cartas'} dibujando un c&iacute;rculo con el mouse.</p>
   </div>
 
   <div class="tutor-operacion" id="operacion">
@@ -21,7 +21,7 @@ const nombresAMostrar = nombres.slice(0, divisor);
 
   <div class="tutor-zona" id="zona-interactiva">
     <div class="mazo-container">
-      <h3>Cartas sueltas (<span id="contador-mazo">{dividendo}</span>)</h3>
+      <h3>Elementos sueltos (<span id="contador-mazo">{dividendo}</span>)</h3>
       <div class="mazo" id="mazo"></div>
     </div>
 
@@ -47,12 +47,13 @@ const nombresAMostrar = nombres.slice(0, divisor);
     const dividendo = parseInt(contenedor.dataset.dividendo || '24');
     const divisor = parseInt(contenedor.dataset.divisor || '6');
     const tamanoGrupo = dividendo / divisor;
+    const esDivisionGrande = dividendo > 30; // MODO BLOQUES
     
     const nombresJSON = contenedor.dataset.nombres;
     const nombres = nombresJSON ? JSON.parse(decodeURIComponent(nombresJSON)) : ['Amigo'];
 
     let cartasEnMazo = dividendo;
-    let grupos: number[] = []; // Guardamos solo la cantidad de cartas
+    let grupos: number[] = []; 
     
     const elContadorMazo = document.getElementById('contador-mazo');
     const elMazo = document.getElementById('mazo');
@@ -75,45 +76,87 @@ const nombresAMostrar = nombres.slice(0, divisor);
       const zona = document.getElementById('zona-interactiva');
       if (!zona) return;
       const rect = zona.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-      canvas.style.position = 'absolute';
-      canvas.style.top = '0';
-      canvas.style.left = '0';
+      
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        canvas.style.position = 'absolute';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.width = `${rect.width}px`;
+        canvas.style.height = `${rect.height}px`;
+        canvas.style.zIndex = '100';
+      }
     }
+
+    const resizeObserver = new ResizeObserver(() => {
+      ajustarCanvas();
+    });
+    resizeObserver.observe(document.getElementById('zona-interactiva')!);
 
     function renderizar() {
       if (elContadorMazo) elContadorMazo.textContent = cartasEnMazo.toString();
       
-      // Renderizar mazo suelto
       if (elMazo) {
         elMazo.innerHTML = '';
-        for (let i = 0; i < cartasEnMazo; i++) {
-          const carta = document.createElement('div');
-          carta.className = 'carta carta-suelta';
-          carta.dataset.id = `carta-${Date.now()}-${i}`;
-          carta.innerHTML = svgCarta;
-          elMazo.appendChild(carta);
+        
+        if (esDivisionGrande) {
+          // MODO BLOQUES: Agrupar de a 10
+          const bloquesDe10 = Math.floor(cartasEnMazo / 10);
+          const sueltas = cartasEnMazo % 10;
+          
+          for (let i = 0; i < bloquesDe10; i++) {
+            const bloque = document.createElement('div');
+            bloque.className = 'bloque-10';
+            bloque.dataset.id = `bloque-${i}`;
+            // El valor del bloque es 10
+            bloque.innerHTML = `<span class="bloque-numero">10</span><div class="bloque-iconos">${svgCarta.repeat(3)}...</div>`;
+            elMazo.appendChild(bloque);
+          }
+          
+          for (let i = 0; i < sueltas; i++) {
+            const carta = document.createElement('div');
+            carta.className = 'carta carta-suelta';
+            carta.dataset.id = `carta-${Date.now()}-${i}`;
+            carta.dataset.valor = '1';
+            carta.innerHTML = svgCarta;
+            elMazo.appendChild(carta);
+          }
+        } else {
+          // MODO NORMAL
+          for (let i = 0; i < cartasEnMazo; i++) {
+            const carta = document.createElement('div');
+            carta.className = 'carta carta-suelta';
+            carta.dataset.id = `carta-${Date.now()}-${i}`;
+            carta.dataset.valor = '1';
+            carta.innerHTML = svgCarta;
+            elMazo.appendChild(carta);
+          }
         }
       }
 
-      // Renderizar grupos
       if (elGruposContainer) {
         elGruposContainer.innerHTML = '';
         grupos.forEach((cantidadCartas, index) => {
           const grupoDiv = document.createElement('div');
           grupoDiv.className = 'grupo';
-          const contenidoSVG = Array(cantidadCartas).fill(svgCarta).join('');
           
+          // En modo bloques, mostramos el número directo
+          let contenidoHTML = '';
+          if (esDivisionGrande) {
+            contenidoHTML = `<div class="grupo-numero-grande">${cantidadCartas}</div>`;
+          } else {
+            contenidoHTML = Array(cantidadCartas).fill(svgCarta).join('');
+          }
+
           grupoDiv.innerHTML = `
-            <div class="grupo-header">Grupo ${index + 1} (${cantidadCartas} cartas)</div>
-            <div class="grupo-contenido">${contenidoSVG}</div>
+            <div class="grupo-header">Grupo ${index + 1} (${cantidadCartas})</div>
+            <div class="grupo-contenido">${contenidoHTML}</div>
           `;
           elGruposContainer.appendChild(grupoDiv);
         });
       }
       
-      // Actualizar estado del botón deshacer
       if (btnDeshecer) {
         btnDeshecer.disabled = grupos.length === 0;
         btnDeshecer.style.opacity = grupos.length === 0 ? '0.5' : '1';
@@ -129,7 +172,6 @@ const nombresAMostrar = nombres.slice(0, divisor);
       document.body.appendChild(texto);
 
       const iconos = ['⭐', '✨', '🌟', '💫', '🟢'];
-      
       for (let i = 0; i < 12; i++) {
         const particula = document.createElement('div');
         particula.className = 'particula';
@@ -156,10 +198,9 @@ const nombresAMostrar = nombres.slice(0, divisor);
       }, 2500);
     }
 
-     let isDrawing = false;
+    let isDrawing = false;
     let puntos: { x: number, y: number }[] = [];
 
-    // 1. Mousedown: Inicia el dibujo (Solo dentro del canvas)
     canvas.addEventListener('mousedown', (e) => {
       isDrawing = true;
       puntos = [];
@@ -169,7 +210,6 @@ const nombresAMostrar = nombres.slice(0, divisor);
       ctx.moveTo(puntos[0].x, puntos[0].y);
     });
 
-    // 2. Mousemove: Dibuja (Escuchando en toda la ventana)
     window.addEventListener('mousemove', (e) => {
       if (!isDrawing) return;
       const rect = canvas.getBoundingClientRect();
@@ -181,20 +221,19 @@ const nombresAMostrar = nombres.slice(0, divisor);
       ctx.stroke();
     });
 
-    // 3. Mouseup: Termina el dibujo (Escuchando en toda la ventana)
     window.addEventListener('mouseup', () => {
       if (!isDrawing) return;
       isDrawing = false;
       procesarTrazo();
     });
     
-    // (Opcional) Si el mouse sale de la ventana del navegador, también terminamos el trazo
     window.addEventListener('mouseleave', () => {
       if (isDrawing) {
         isDrawing = false;
         procesarTrazo();
       }
     });
+
     function procesarTrazo() {
       if (puntos.length < 5) return;
 
@@ -206,38 +245,39 @@ const nombresAMostrar = nombres.slice(0, divisor);
         maxY = Math.max(maxY, p.y);
       });
 
-      const cartasSueltas = Array.from(document.querySelectorAll('.carta-suelta'));
-      const cartasAtrapadas: string[] = [];
+      // Buscamos tanto cartas como bloques
+      const elementosSueltos = Array.from(document.querySelectorAll('.carta-suelta, .bloque-10'));
+      let totalAtrapado = 0;
 
-      cartasSueltas.forEach((carta: Element) => {
-        const rect = carta.getBoundingClientRect();
+      elementosSueltos.forEach((elemento: Element) => {
+        const rect = elemento.getBoundingClientRect();
         const canvasRect = canvas.getBoundingClientRect();
-        const cartaX = rect.left - canvasRect.left + rect.width / 2;
-        const cartaY = rect.top - canvasRect.top + rect.height / 2;
+        const elemX = rect.left - canvasRect.left + rect.width / 2;
+        const elemY = rect.top - canvasRect.top + rect.height / 2;
 
-        if (cartaX >= minX && cartaX <= maxX && cartaY >= minY && cartaY <= maxY) {
-          cartasAtrapadas.push((carta as HTMLElement).dataset.id || '');
+        if (elemX >= minX && elemX <= maxX && elemY >= minY && elemY <= maxY) {
+          // Si es un bloque, vale 10. Si es carta, vale 1.
+          const esBloque = elemento.classList.contains('bloque-10');
+          totalAtrapado += esBloque ? 10 : 1;
         }
       });
 
-      if (cartasAtrapadas.length > 0) {
-        // Animación
-        if (cartasAtrapadas.length === tamanoGrupo) {
+      if (totalAtrapado > 0) {
+        if (totalAtrapado === tamanoGrupo) {
           const centroX = (minX + maxX) / 2;
           const centroY = (minY + maxY) / 2;
           const canvasRect = canvas.getBoundingClientRect();
           lanzarFeedbackCorrecto(centroX + canvasRect.left, centroY + canvasRect.top);
         }
 
-        grupos.push(cartasAtrapadas.length);
-        cartasEnMazo -= cartasAtrapadas.length;
+        grupos.push(totalAtrapado);
+        cartasEnMazo -= totalAtrapado;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         renderizar();
         elFeedback.hidden = true;
       }
     }
 
-    // EVENTO DEL BOTÓN DESHACER (Faltaba en tu archivo)
     btnDeshecer?.addEventListener('click', () => {
       const ultimoGrupo = grupos.pop();
       if (ultimoGrupo) {
@@ -264,24 +304,25 @@ const nombresAMostrar = nombres.slice(0, divisor);
 
       if (cartasEnMazo > 0) {
         elFeedback.className = 'feedback error';
-        elFeedback.innerHTML = '<strong>Faltan cartas</strong> Todavía te quedan cartas sueltas. Agrúpalas todas.';
+        elFeedback.innerHTML = '<strong>Faltan elementos</strong> Todavía te quedan elementos sueltos. Agrúpalos todos.';
         elFeedback.hidden = false;
       } else if (todosIguales && grupos.length === gruposEsperados) {
         elFeedback.className = 'feedback exito';
-        elFeedback.innerHTML = `<strong>¡Excelente!</strong> Has formado ${grupos.length} grupos de ${tamanoGrupo} cartas.<br><br><strong>${dividendo} &divide; ${divisor} = ${tamanoGrupo}</strong>`;
+        elFeedback.innerHTML = `<strong>¡Excelente!</strong> Has formado ${grupos.length} grupos de ${tamanoGrupo}.<br><br><strong>${dividendo} &divide; ${divisor} = ${tamanoGrupo}</strong>`;
         elFeedback.hidden = false;
         const op = document.getElementById('operacion');
         if (op) op.innerHTML = `${dividendo} &divide; ${divisor} = <span style="color:#10B981">${tamanoGrupo}</span>`;
       } else {
         elFeedback.className = 'feedback error';
-        elFeedback.innerHTML = '<strong>Intenta de nuevo</strong> Revisa si todos tus grupos tienen la misma cantidad de cartas.';
+        elFeedback.innerHTML = '<strong>Intenta de nuevo</strong> Revisa si todos tus grupos tienen la misma cantidad.';
         elFeedback.hidden = false;
       }
     });
 
-    ajustarCanvas();
-    renderizar();
-    window.addEventListener('resize', ajustarCanvas);
+    requestAnimationFrame(() => {
+      ajustarCanvas();
+      renderizar();
+    });
   }
 
   if (document.readyState === 'loading') {
@@ -333,7 +374,8 @@ const nombresAMostrar = nombres.slice(0, divisor);
     width: 100%;
     height: 100%;
     cursor: crosshair;
-    z-index: 100;
+    z-index: 1000;
+    pointer-events: auto;
   }
 
   .mazo-container {
@@ -350,6 +392,7 @@ const nombresAMostrar = nombres.slice(0, divisor);
     flex-wrap: wrap;
     gap: 0.5rem;
     justify-content: center;
+    align-items: center;
   }
   .carta {
     display: flex;
@@ -384,8 +427,14 @@ const nombresAMostrar = nombres.slice(0, divisor);
     flex-wrap: wrap;
     gap: 0.25rem;
     justify-content: center;
+    align-items: center;
     min-height: 32px;
     margin-bottom: 0.5rem;
+  }
+  .grupo-numero-grande {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #8B5CF6;
   }
   
   .acciones {
@@ -452,5 +501,30 @@ const nombresAMostrar = nombres.slice(0, divisor);
     font-size: 1.5rem;
     transition: all 1.5s ease-out;
     z-index: 9998;
+  }
+
+  /* Estilos para los bloques de 10 */
+  .bloque-10 {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    background: #FEF3C7;
+    border: 2px solid #F59E0B;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    margin: 0.25rem;
+    pointer-events: none; /* Para que el canvas lo detecte */
+    position: relative;
+  }
+  .bloque-numero {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #92400E;
+  }
+  .bloque-iconos {
+    font-size: 0.5rem;
+    color: #F59E0B;
+    margin-top: -5px;
+    display: flex;
   }
 </style>

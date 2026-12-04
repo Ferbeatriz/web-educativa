@@ -185,8 +185,18 @@
       "emoji_elemento": "✏️",
       "preambulo": "Agrupar es **formar grupos con la misma cantidad de objetos**. La división nos dice **cuántos grupos se forman**.\n\n**Ejemplo:** Tengo 6 lápices. Formo grupos de 2.\n\n6 ÷ 2 = 3 → Se forman 3 grupos.",
       "ejercicios": [
+  {
+    "n": 1,
+    "tipo_respuesta": "simulador",
+    "dividendo": 24,
+    "divisor": 6,
+    "enunciado": "Arrastra el mouse para agrupar las cartas en grupos iguales.",
+    "pregunta": "Forma 6 grupos de 4 cartas cada uno."
+  },
+
+
         {
-          "n": 1,
+          "n": 2,
           "enunciado": "Tengo 4 lápices. Formo grupos de 2.",
           "visual": "✏️✏️✏️✏️",
           "pregunta": "¿Cuántos grupos se forman?",
@@ -200,7 +210,7 @@
           }
         },
         {
-          "n": 2,
+          "n": 3,
           "enunciado": "Tengo 6 lápices. Formo grupos de 3.",
           "visual": "✏️✏️✏️✏️✏️✏️",
           "pregunta": "¿Cuántos grupos se forman?",
@@ -214,7 +224,7 @@
           }
         },
         {
-          "n": 3,
+          "n": 4,
           "enunciado": "Tengo 10 lápices. Formo grupos de 2.",
           "visual": "✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️",
           "pregunta": "¿Cuántos grupos se forman?",
@@ -228,7 +238,7 @@
           }
         },
         {
-          "n": 4,
+          "n": 5,
           "enunciado": "Tengo 12 lápices. Formo grupos de 3.",
           "visual": "✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️",
           "pregunta": "¿Cuántos grupos se forman?",
@@ -242,7 +252,7 @@
           }
         },
         {
-          "n": 5,
+          "n": 6,
           "enunciado": "Tengo 16 lápices. Formo grupos de 4.",
           "visual": "✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️",
           "pregunta": "¿Cuántos grupos se forman?",
@@ -256,7 +266,7 @@
           }
         },
         {
-          "n": 6,
+          "n": 7,
           "enunciado": "Tengo 20 lápices. Formo grupos de 5.",
           "visual": "✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️",
           "pregunta": "¿Cuántos grupos se forman?",

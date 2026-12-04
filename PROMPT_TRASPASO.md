@@ -36,7 +36,20 @@ Por favor, lee esos archivos primero y luego continuamos."
 2. **Resumen de sesión:** Al cerrar una sesión (por cambio de tema, por fin de jornada, o por alerta de memoria), la IA debe generar un **resumen sucinto** de todo lo relevante realizado, para que la IA que retome el trabajo entienda el contexto sin necesidad de releer todo el chat.
 
 ---
+## 📋 Resumen de la sesión del 2026-12-03
 
+**Objetivo de la sesión:** Crear un simulador de división por agrupación con dibujo a mano alzada.
+
+**Lo que se logró:**
+- Se creó el componente `TutorDivisionNiveles.astro` que permite a la alumna dibujar un círculo alrededor de las cartas para agruparlas.
+- Se implementó la lógica de detección de cartas dentro del trazo (bounding box).
+- Se agregaron animaciones de éxito (texto flotante + partículas) cuando se agrupa la cantidad correcta.
+- Se agregó un botón de "Deshacer último grupo" para que la alumna pueda corregir errores sin perder todo el progreso.
+- Se corrigió un bug de pérdida de trazo (el canvas perdía la línea si el mouse salía de sus márgenes).
+
+**Pendientes para la próxima sesión:**
+- Integrar el simulador a la lección de división o crear una nueva.
+- Continuar con la Semana 6 del Mes 2 (Página pública "¿qué aprende esta semana?").
 ## 📋 Resumen de la sesión del 2026-11-27/28
 
 **Objetivo de la sesión:** Implementar el Informe PDF para apoderados (Mes 2, Semana 5).
