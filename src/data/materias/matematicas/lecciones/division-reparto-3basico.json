@@ -177,7 +177,7 @@
         }
       ]
     },
-    {
+        {
       "tipo": "ronda",
       "titulo": "Ronda 3 · Formamos grupos iguales",
       "emoji": "✏️",
@@ -185,99 +185,61 @@
       "emoji_elemento": "✏️",
       "preambulo": "Agrupar es **formar grupos con la misma cantidad de objetos**. La división nos dice **cuántos grupos se forman**.\n\n**Ejemplo:** Tengo 6 lápices. Formo grupos de 2.\n\n6 ÷ 2 = 3 → Se forman 3 grupos.",
       "ejercicios": [
-  {
-    "n": 1,
-    "tipo_respuesta": "simulador",
-    "dividendo": 24,
-    "divisor": 6,
-    "enunciado": "Arrastra el mouse para agrupar las cartas en grupos iguales.",
-    "pregunta": "Forma 6 grupos de 4 cartas cada uno."
-  },
-
-
+        {
+          "n": 1,
+          "tipo_respuesta": "simulador",
+          "dividendo": 24,
+          "divisor": 6,
+          "enunciado": "Arrastra el mouse para agrupar las cartas en grupos iguales.",
+          "pregunta": "Forma 6 grupos de 4 cartas cada uno."
+        },
         {
           "n": 2,
+          "tipo_respuesta": "simulador",
+          "dividendo": 4,
+          "divisor": 2,
           "enunciado": "Tengo 4 lápices. Formo grupos de 2.",
-          "visual": "✏️✏️✏️✏️",
-          "pregunta": "¿Cuántos grupos se forman?",
-          "respuesta": "4 ÷ 2 = 2; 2 grupos",
-          "tipo_respuesta": "division_y_grupos",
-          "partes": {
-            "dividendo": "4",
-            "divisor": "2",
-            "cociente": "2",
-            "grupos": "2"
-          }
+          "pregunta": "Forma 2 grupos de 2 cartas cada uno."
         },
         {
           "n": 3,
+          "tipo_respuesta": "simulador",
+          "dividendo": 6,
+          "divisor": 3,
           "enunciado": "Tengo 6 lápices. Formo grupos de 3.",
-          "visual": "✏️✏️✏️✏️✏️✏️",
-          "pregunta": "¿Cuántos grupos se forman?",
-          "respuesta": "6 ÷ 3 = 2; 2 grupos",
-          "tipo_respuesta": "division_y_grupos",
-          "partes": {
-            "dividendo": "6",
-            "divisor": "3",
-            "cociente": "2",
-            "grupos": "2"
-          }
+          "pregunta": "Forma 2 grupos de 3 cartas cada uno."
         },
         {
           "n": 4,
+          "tipo_respuesta": "simulador",
+          "dividendo": 10,
+          "divisor": 2,
           "enunciado": "Tengo 10 lápices. Formo grupos de 2.",
-          "visual": "✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️",
-          "pregunta": "¿Cuántos grupos se forman?",
-          "respuesta": "10 ÷ 2 = 5; 5 grupos",
-          "tipo_respuesta": "division_y_grupos",
-          "partes": {
-            "dividendo": "10",
-            "divisor": "2",
-            "cociente": "5",
-            "grupos": "5"
-          }
+          "pregunta": "Forma 5 grupos de 2 cartas cada uno."
         },
         {
           "n": 5,
+          "tipo_respuesta": "simulador",
+          "dividendo": 12,
+          "divisor": 3,
           "enunciado": "Tengo 12 lápices. Formo grupos de 3.",
-          "visual": "✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️",
-          "pregunta": "¿Cuántos grupos se forman?",
-          "respuesta": "12 ÷ 3 = 4; 4 grupos",
-          "tipo_respuesta": "division_y_grupos",
-          "partes": {
-            "dividendo": "12",
-            "divisor": "3",
-            "cociente": "4",
-            "grupos": "4"
-          }
+          "pregunta": "Forma 4 grupos de 3 cartas cada uno."
         },
         {
           "n": 6,
+          "tipo_respuesta": "simulador",
+          "dividendo": 16,
+          "divisor": 4,
           "enunciado": "Tengo 16 lápices. Formo grupos de 4.",
-          "visual": "✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️",
-          "pregunta": "¿Cuántos grupos se forman?",
-          "respuesta": "16 ÷ 4 = 4; 4 grupos",
-          "tipo_respuesta": "division_y_grupos",
-          "partes": {
-            "dividendo": "16",
-            "divisor": "4",
-            "cociente": "4",
-            "grupos": "4"
-          }
+          "pregunta": "Forma 4 grupos de 4 cartas cada uno."
         },
         {
           "n": 7,
+          "tipo_respuesta": "simulador",
+          "dividendo": 20,
+          "divisor": 5,
           "enunciado": "Tengo 20 lápices. Formo grupos de 5.",
-          "visual": "✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️✏️",
-          "pregunta": "¿Cuántos grupos se forman?",
-          "respuesta": "20 ÷ 5 = 4; 4 grupos",
-          "tipo_respuesta": "division_y_grupos",
-          "partes": {
-            "dividendo": "20",
-            "divisor": "5",
-            "cociente": "4",
-            "grupos": "4"
-          }
+          "pregunta": "Forma 4 grupos de 5 cartas cada uno."
         }
       ]
     },

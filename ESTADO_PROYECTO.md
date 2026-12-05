@@ -428,6 +428,21 @@ web-educativa/
 
 ---
 ## ✅ Estado actual 
+
+## ✅ Actualización 2026-12-04 (Simulador de División Híbrido)
+
+**Lo que se logró:**
+- **Integración del simulador:** El componente `TutorDivisionNiveles.astro` (dibujo de círculos) ahora reemplaza al tutor viejo en la lección de `division-problemas.json` cuando se equivoca la alumna.
+- **Lógica híbrida:** Se modificó `TutorContextualizado.astro` para que use el simulador nuevo en divisiones de hasta 2 dígitos (ej. 10÷2) y mantenga el `ManipulativoDivision` (algoritmo largo) para divisiones de 3 dígitos o más (ej. 248÷4).
+- **Modo Bloques:** El simulador nuevo detecta si el dividendo es mayor a 30 y agrupa las cartas en bloques de 10 para evitar saturar la pantalla.
+- **Feedback:** Se añadieron animaciones de éxito (texto flotante y partículas) al agrupar correctamente.
+- **UX:** Se corrigió el problema del canvas que no se dibujaba al estar dentro de un contenedor (usando `ResizeObserver`).
+
+**Pendientes para la próxima sesión:**
+- Probar el flujo completo de la lección con una alumna real.
+- Avanzar a la Semana 6 del Mes 2 (Página pública).
+
+
 ## ✅ Actualización 2026-12-03 (Simulador de Agrupación con Canvas)
 
 **Lo que se logró:**
