@@ -442,7 +442,17 @@ web-educativa/
 - Probar el flujo completo de la lección con una alumna real.
 - Avanzar a la Semana 6 del Mes 2 (Página pública).
 
+## ✅ Actualización 2026-12-04 (Ronda 3 - Simulador en todos los ejercicios)
 
+**Lo que se logró:**
+- **Ronda 3 completa:** Los 7 ejercicios de "Formamos grupos iguales" en `division-reparto-3basico.json` ahora usan el simulador de dibujo (`tipo_respuesta: "simulador"`).
+- **Soporte multi-instancia:** Se refactorizó `TutorDivisionNiveles.astro` para que soporte múltiples instancias en la misma página (usando `querySelectorAll` y `contenedor.querySelector` en lugar de IDs globales).
+- **Z-Index corregido:** El canvas ahora se dibuja por debajo de las cartas (pero captura el mouse), por lo que el trazo no tapa los elementos visuales.
+- **Layout ajustado:** Se redujeron tamaños y paddings para que el simulador se vea compacto dentro de la tarjeta de ejercicio.
+
+**Pendientes para la próxima sesión:**
+- Probar la lección completa con la alumna piloto.
+- Avanzar a la Semana 6 del Mes 2 (Página pública "¿qué aprende esta semana?").
 ## ✅ Actualización 2026-12-03 (Simulador de Agrupación con Canvas)
 
 **Lo que se logró:**

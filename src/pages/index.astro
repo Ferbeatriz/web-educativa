@@ -70,13 +70,39 @@ const materias = materiasData.materias
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         {materias.map((materia: any) => (
           <MateriaCard materia={materia} />
         ))}
+
+        <!-- TARJETA DE AJEDREZ (junto a las materias) -->
+        <a href="/ajedrez" class="group relative bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between mb-4">
+              <div class="w-14 h-14 rounded-xl flex items-center justify-center text-3xl" style="background: linear-gradient(135deg, #3E2723, #5D4037);">
+                ♞
+              </div>
+            </div>
+            <h3 class="text-xl font-extrabold text-gray-800 mb-1 group-hover:text-amber-700 transition-colors">
+              Ajedrez
+            </h3>
+            <p class="text-sm text-gray-500 mb-4">
+              Juego de estrategia · La Maestra del Bosque
+            </p>
+          </div>
+          
+          <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+            <span class="text-xs font-bold text-gray-400 uppercase tracking-wide">
+              Curso especial
+            </span>
+            <span class="text-sm font-bold text-amber-600 group-hover:underline">
+              Entrar →
+            </span>
+          </div>
+        </a>
+
       </div>
     </section>
-
   </main>
 
       <script>

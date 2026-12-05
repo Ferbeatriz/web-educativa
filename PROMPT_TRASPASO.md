@@ -54,7 +54,18 @@ Por favor, lee esos archivos primero y luego continuamos."
 **Pendientes para la próxima sesión:**
 - Probar la lección completa con la alumna piloto.
 - Avanzar con la Semana 6 del Mes 2 (Página pública "¿qué aprende esta semana?").
+## 📋 Resumen de la sesión del 2026-12-04 (Parte 2)
 
+**Objetivo de la sesión:** Completar la integración del simulador en la Ronda 3.
+
+**Lo que se logró:**
+- Se convirtieron los 7 ejercicios de la Ronda 3 al tipo `simulador`.
+- Se refactorizó `TutorDivisionNiveles.astro` para soportar múltiples instancias (crítico para lecciones con varios ejercicios).
+- Se ajustó el CSS para que las cartas se vean y el canvas dibuje detrás de ellas.
+
+**Pendientes para la próxima sesión:**
+- Probar la lección completa con la alumna piloto.
+- Avanzar a la Semana 6 del Mes 2 (Página pública "¿qué aprende esta semana?").
 
 ## 📋 Resumen de la sesión del 2026-12-03
 
