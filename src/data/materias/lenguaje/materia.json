@@ -101,6 +101,18 @@
       "archivo": "lecciones/actividades-textos-instructivos.json",
       "activo": true,
       "activo": true
+    },
+
+
+    {
+      "id": "examen-tipos-textos",
+      "titulo": "Examen: Tipos de Textos",
+      "emoji": "📝",
+      "orden": 10,
+      "nivel": "intermedio",
+      "duracion_estimada_min": 15,
+      "archivo": "lecciones/examen-tipos-textos.json",
+      "activa": true
     }
 
   ]

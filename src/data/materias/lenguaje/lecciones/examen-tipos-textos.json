@@ -1,0 +1,287 @@
+{
+  "id": "examen-tipos-textos",
+  "titulo": "Examen: Tipos de Textos 📝",
+   "modo_examen": true,
+  "categoria": "Lenguaje y Comunicación",
+  "emoji": "📝",
+  "progreso_puntos": 50,
+  "descripcion": "Pon a prueba lo que sabes sobre textos narrativos, instructivos e infografías.",
+  "contenido_modulos": [
+    "## 🎯 Repaso General\n\nAntes de comenzar el examen, recuerda los tres tipos de textos que hemos estudiado:\n\n**1. Texto Narrativo:** Cuenta una historia con personajes, un lugar y un tiempo. Tiene un conflicto (nudo) y un desenlace. Ejemplo: cuentos, fábulas, leyendas.\n\n**2. Texto Instructivo:** Nos guía paso a paso para realizar una acción. Usa verbos en imperativo (corta, agrega, mueve) y suele tener materiales y pasos numerados. Ejemplo: recetas, manuales.\n\n**3. Infografía:** Combina imágenes, gráficos y textos cortos para explicar un tema de forma visual y resumida. Usa flechas e íconos para ordenar la información. Ejemplo: afiches educativos, mapas visuales.\n\n> **Idea fuerza:** Cada tipo de texto tiene un propósito distinto. ¡Identifícalos y serás una gran lectora!"
+  ],
+  "banco_trivia": [
+    {
+      "id": "t01",
+      "dificultad": "media",
+      "pregunta": "¿Cuál es el propósito principal de un texto narrativo?",
+      "opciones": [
+        "Informar sobre un hecho real de forma objetiva.",
+        "Contar una historia con personajes y acciones.",
+        "Explicar paso a paso cómo armar un objeto.",
+        "Entregar datos ordenados en tablas y gráficos."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "El texto narrativo cuenta historias con personajes en un tiempo y espacio."
+    },
+    {
+      "id": "t02",
+      "dificultad": "media",
+      "pregunta": "En un cuento, el conflicto se refiere a:",
+      "opciones": [
+        "El lugar donde ocurren los hechos.",
+        "El problema o desafío que enfrentan los personajes.",
+        "La descripción física del protagonista.",
+        "El final feliz de la historia."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "El conflicto es el problema que mueve la historia."
+    },
+    {
+      "id": "t03",
+      "dificultad": "dificil",
+      "pregunta": "¿Qué tipo de narrador conoce todo lo que sienten y piensan los personajes?",
+      "opciones": [
+        "Narrador testigo.",
+        "Narrador protagonista.",
+        "Narrador omnisciente.",
+        "Narrador en segunda persona."
+      ],
+      "respuesta_correcta": 2,
+      "explicacion": "El narrador omnisciente sabe todo lo que pasa, incluso los pensamientos."
+    },
+    {
+      "id": "t04",
+      "dificultad": "media",
+      "pregunta": "La estructura de un texto narrativo se divide generalmente en:",
+      "opciones": [
+        "Introducción, desarrollo y conclusión.",
+        "Planteamiento, nudo y desenlace.",
+        "Título, índice y glosario.",
+        "Materiales, pasos y recomendaciones."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "El planteamiento presenta el problema, el nudo lo complica y el desenlace lo resuelve."
+    },
+    {
+      "id": "t05",
+      "dificultad": "muy_dificil",
+      "pregunta": "En la fábula 'La tortuga y la liebre', ¿qué elemento es característico del género narrativo?",
+      "opciones": [
+        "La presencia de moraleja final.",
+        "El uso de gráficos estadísticos.",
+        "Los pasos numerados para llegar a la meta.",
+        "La comparación de precios."
+      ],
+      "respuesta_correcta": 0,
+      "explicacion": "La moraleja es la enseñanza que deja la fábula al final."
+    },
+    {
+      "id": "t06",
+      "dificultad": "dificil",
+      "pregunta": "Lee el siguiente fragmento: 'El viento soplaba fuerte mientras Juan corría hacia la estación'. ¿Qué elemento del texto narrativo está presente?",
+      "opciones": [
+        "Una instrucción.",
+        "Una descripción del ambiente.",
+        "Un dato estadístico.",
+        "Un paso a seguir."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "'El viento soplaba fuerte' describe el ambiente donde ocurre la acción."
+    },
+    {
+      "id": "t07",
+      "dificultad": "muy_dificil",
+      "pregunta": "¿Cuál de estas características pertenece a una leyenda?",
+      "opciones": [
+        "Explica cómo funciona un electrodoméstico.",
+        "Mezcla hechos reales con elementos fantásticos en un lugar específico.",
+        "Tiene un formato de lista con viñetas.",
+        "Siempre termina con 'Colorín colorado'."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "La leyenda mezcla realidad y fantasía en un lugar concreto."
+    },
+    {
+      "id": "t08",
+      "dificultad": "media",
+      "pregunta": "¿Cuál es la función principal de un texto instructivo?",
+      "opciones": [
+        "Contar una historia de ficción.",
+        "Guiar al lector paso a paso para realizar una acción.",
+        "Expresar sentimientos y emociones del autor.",
+        "Entregar una opinión sobre un tema."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "El texto instructivo nos dice cómo hacer algo paso a paso."
+    },
+    {
+      "id": "t09",
+      "dificultad": "media",
+      "pregunta": "¿Qué característica es fundamental en un texto instructivo?",
+      "opciones": [
+        "El uso de rimas y metáforas.",
+        "La presencia de personajes fantásticos.",
+        "El uso de verbos en imperativo (ej. 'corta', 'agrega').",
+        "La estructura de nudo y desenlace."
+      ],
+      "respuesta_correcta": 2,
+      "explicacion": "Los verbos como 'corta' o 'agrega' se llaman imperativos."
+    },
+    {
+      "id": "t10",
+      "dificultad": "dificil",
+      "pregunta": "En una receta de cocina, la sección que indica qué necesitas antes de empezar se llama:",
+      "opciones": [
+        "Procedimiento.",
+        "Materiales o ingredientes.",
+        "Glosario.",
+        "Introducción narrativa."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "Antes de cocinar, debes revisar los ingredientes necesarios."
+    },
+    {
+      "id": "t11",
+      "dificultad": "media",
+      "pregunta": "¿Por qué los textos instructivos suelen usar números o viñetas en los pasos?",
+      "opciones": [
+        "Para que el texto se vea más largo.",
+        "Para indicar el orden secuencial de las acciones.",
+        "Para esconder información importante.",
+        "Para que el lector no se aburra."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "Los números o viñetas nos indican el orden de las acciones."
+    },
+    {
+      "id": "t12",
+      "dificultad": "dificil",
+      "pregunta": "Si quieres armar un mueble, ¿qué tipo de texto deberías leer?",
+      "opciones": [
+        "Un cuento de hadas.",
+        "Un artículo de opinión.",
+        "Un manual de instrucciones.",
+        "Un poema."
+      ],
+      "respuesta_correcta": 2,
+      "explicacion": "Un manual de instrucciones te guía para armar o usar algo."
+    },
+    {
+      "id": "t13",
+      "dificultad": "muy_dificil",
+      "pregunta": "¿Qué sucede si en un texto instructivo los pasos están desordenados?",
+      "opciones": [
+        "El texto se vuelve más entretenido.",
+        "La acción no se puede completar correctamente.",
+        "Se transforma en un texto narrativo.",
+        "No pasa nada, el orden no importa."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "Si los pasos están desordenados, el resultado no será el esperado."
+    },
+    {
+      "id": "t14",
+      "dificultad": "media",
+      "pregunta": "¿Cuál de los siguientes es un texto instructivo?",
+      "opciones": [
+        "La biografía de un científico.",
+        "Un instructivo para armar un avión de papel.",
+        "Un cuento sobre un dragón.",
+        "Una noticia sobre el clima."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "Armar un avión de papel requiere seguir instrucciones."
+    },
+    {
+      "id": "t15",
+      "dificultad": "media",
+      "pregunta": "¿Cuál es la principal ventaja de una infografía?",
+      "opciones": [
+        "Permite contar una historia larga con muchos diálogos.",
+        "Combina imágenes, textos cortos y gráficos para explicar un tema visualmente.",
+        "Usa solo texto denso y académico.",
+        "Está diseñada exclusivamente para dar instrucciones."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "La infografía usa recursos visuales para explicar mejor un tema."
+    },
+    {
+      "id": "t16",
+      "dificultad": "dificil",
+      "pregunta": "¿Qué elemento es común encontrar en una infografía?",
+      "opciones": [
+        "Un nudo y desenlace.",
+        "Íconos, colores y datos estadísticos.",
+        "Verbos en imperativo al inicio de cada línea.",
+        "Diálogos entre personajes."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "Los íconos y colores ayudan a comprender la información rápidamente."
+    },
+    {
+      "id": "t17",
+      "dificultad": "media",
+      "pregunta": "Al leer una infografía sobre el reciclaje, ¿qué tipo de información esperarías encontrar?",
+      "opciones": [
+        "Un cuento sobre una bolsa de basura.",
+        "Pasos para reciclar de forma correcta.",
+        "Estadísticas, tipos de residuos y su impacto.",
+        "Un poema dedicado a la Tierra."
+      ],
+      "respuesta_correcta": 2,
+      "explicacion": "En una infografía sobre reciclaje verías datos e imágenes, no un cuento."
+    },
+    {
+      "id": "t18",
+      "dificultad": "muy_dificil",
+      "pregunta": "¿Por qué una infografía usa líneas o flechas entre los elementos?",
+      "opciones": [
+        "Para decorar el diseño.",
+        "Para indicar la secuencia de un proceso o la relación entre conceptos.",
+        "Para imitar un texto narrativo.",
+        "Para que el lector tenga que adivinar."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "Las flechas muestran el orden o la conexión entre las ideas."
+    },
+    {
+      "id": "t19",
+      "dificultad": "dificil",
+      "pregunta": "¿Qué diferencia hay entre una infografía y un texto instructivo?",
+      "opciones": [
+        "La infografía es solo para niños y el instructivo para adultos.",
+        "La infografía presenta información visual y resumida; el instructivo guía una acción paso a paso.",
+        "No hay ninguna diferencia.",
+        "La infografía usa solo texto, el instructivo usa solo imágenes."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "La infografía informa visualmente; el instructivo te dice cómo actuar."
+    },
+    {
+      "id": "t20",
+      "dificultad": "media",
+      "pregunta": "En una infografía sobre el sistema solar, los planetas suelen estar ordenados por:",
+      "opciones": [
+        "Tamaño de sus nombres.",
+        "Su distancia al Sol.",
+        "El color que tienen.",
+        "La cantidad de letras."
+      ],
+      "respuesta_correcta": 1,
+      "explicacion": "El sistema solar se organiza por la cercanía al Sol."
+    },
+    {
+      "id": "t21",
+      "dificultad": "muy_dificil",
+      "pregunta": "¿Qué debes hacer primero al leer una infografía?",
+      "opciones": [
+        "Leer el título y observar los elementos visuales generales.",
+        "Leer de inmediato la letra pequeña del final.",
+        "Ignorar las imágenes.",
+        "Memorizar todos los datos de una vez."
+      ],
+      "respuesta_correcta": 0,
+      "explicacion": "Primero debes ver el título y la estructura general para entender el tema."
+    }
+  ]
+}

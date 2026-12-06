@@ -1,8 +1,6 @@
 ---
-// TriviaRotativa.astro
-// Componente de trivia con rotación de preguntas por dificultad.
-// Se usa en lecciones normales (Matemáticas, Lenguaje, Inglés, etc.).
-// Reutiliza el mismo sistema de selección que el Club de Lectura.
+// src/components/TriviaRotativa.astro
+import { seleccionarPreguntas, guardarVistas, leerVistas } from '../scripts/seleccion-preguntas.js';
 
 interface Pregunta {
   id: string;
@@ -19,6 +17,7 @@ interface Props {
   leccionId: string;
   materiaId: string;
   cantidadPorSesion?: number;
+  modoExamen?: boolean;
 }
 
 const {
@@ -26,6 +25,7 @@ const {
   leccionId,
   materiaId,
   cantidadPorSesion = 10,
+  modoExamen = false,
 } = Astro.props;
 ---
 
@@ -34,11 +34,12 @@ const {
   id="trivia-rotativa"
   data-leccion-id={leccionId}
   data-cantidad={cantidadPorSesion}
+  data-modo-examen={modoExamen}
 >
     <script
     id="trivia-data"
     type="application/json"
-    set:html={JSON.stringify({ banco, materiaId })}
+    set:html={JSON.stringify({ banco, materiaId, modoExamen })}
   />
 
   <div class="trivia-header">
@@ -69,18 +70,12 @@ const {
 </div>
 
 <script>
-  import {
-    seleccionarPreguntas,
-    guardarVistas,
-    leerVistas,
-  } from '../scripts/seleccion-preguntas.js';
-
   function iniciarTrivia() {
     const contenedor = document.getElementById('trivia-rotativa');
     const dataEl = document.getElementById('trivia-data');
     if (!contenedor || !dataEl) return;
 
-    const { banco, materiaId } = JSON.parse(dataEl.textContent || '{}');
+    const { banco, materiaId, modoExamen } = JSON.parse(dataEl.textContent || '{}');
     const leccionId = contenedor.dataset.leccionId!;
     const cantidadPorSesion = parseInt(contenedor.dataset.cantidad || '10', 10);
 
@@ -112,59 +107,49 @@ const {
       return div.innerHTML;
     }
 
+    function procesarFiguras(texto) {
+      texto = texto.replace(/{{FIGURA:(.*?):(.*?)}}/g, (match, tipo, color) => {
+        const figuras = {
+          'rectangulo_2x3': ['111', '111'],
+          'cuadrado_3x3': ['111', '111', '111'],
+          'rectangulo_2x5': ['11111', '11111'],
+        };
+        const filas = figuras[tipo];
+        if (!filas) return match;
+        return generarGrid(filas, color);
+      });
 
-    // Función para procesar figuras de cuadrícula (soporta 2 o 3 partes)
-function procesarFiguras(texto: string): string {
-  // Primero, buscamos los marcadores con 3 partes (tipo:color)
-  texto = texto.replace(/{{FIGURA:(.*?):(.*?)}}/g, (match, tipo, color) => {
-    const figuras: Record<string, string[]> = {
-      'rectangulo_2x3': ['111', '111'],
-      'cuadrado_3x3': ['111', '111', '111'],
-      'rectangulo_2x5': ['11111', '11111'],
-    };
-    const filas = figuras[tipo];
-    if (!filas) return match;
-    return generarGrid(filas, color);
-  });
+      texto = texto.replace(/{{FIGURA:(.*?)}}/g, (match, tipo) => {
+        const figuras = {
+          'ele_yellow': { filas: ['100', '100', '111'], color: 'yellow' },
+          'te_purple': { filas: ['111', '010', '010'], color: 'purple' },
+        };
+        const figura = figuras[tipo];
+        if (!figura) return match;
+        return generarGrid(figura.filas, figura.color);
+      });
 
-  // Luego, buscamos los marcadores con 2 partes (tipo con color incluido)
-  texto = texto.replace(/{{FIGURA:(.*?)}}/g, (match, tipo) => {
-    const figuras: Record<string, { filas: string[], color: string }> = {
-      'ele_yellow': { filas: ['100', '100', '111'], color: 'yellow' },
-      'te_purple': { filas: ['111', '010', '010'], color: 'purple' },
-    };
-    const figura = figuras[tipo];
-    if (!figura) return match;
-    return generarGrid(figura.filas, figura.color);
-  });
+      return texto;
+    }
 
-  return texto;
-}
+    function generarGrid(filas, color) {
+      const cols = filas[0].length;
+      let grid = `<div class="flex justify-center my-4"><div class="grid gap-1" style="grid-template-columns: repeat(${cols}, 1fr);">`;
+      filas.forEach(fila => {
+        fila.split('').forEach(celda => {
+          grid += celda === '1'
+            ? `<div class="w-10 h-10 md:w-12 md:h-12 bg-${color}-400 border border-${color}-500 rounded-sm"></div>`
+            : `<div class="w-10 h-10 md:w-12 md:h-12 bg-transparent"></div>`;
+        });
+      });
+      grid += `</div></div>`;
+      return grid;
+    }
 
-// Función auxiliar para generar el HTML de la cuadrícula
-function generarGrid(filas: string[], color: string): string {
-  const cols = filas[0].length;
-  let grid = `<div class="flex justify-center my-4"><div class="grid gap-1" style="grid-template-columns: repeat(${cols}, 1fr);">`;
-  filas.forEach(fila => {
-    fila.split('').forEach(celda => {
-      grid += celda === '1'
-        ? `<div class="w-10 h-10 md:w-12 md:h-12 bg-${color}-400 border border-${color}-500 rounded-sm"></div>`
-        : `<div class="w-10 h-10 md:w-12 md:h-12 bg-transparent"></div>`;
-    });
-  });
-  grid += `</div></div>`;
-  return grid;
-}
-     
-
-    // Función para enviar respuestas al backend (con manejo de errores silencioso)
-    async function enviarRespuestasAlBackend(
-      respuestas: { id: string, es_correcta: boolean, tipo: 'multiple' }[]
-    ) {
+    async function enviarRespuestasAlBackend(respuestas) {
       const token = localStorage.getItem('web_educativa_token');
       if (!token) return;
 
-      // Enviar cada respuesta individualmente
       for (const resp of respuestas) {
         try {
           await fetch('https://web-educativa-api.ferbeatriz.workers.dev/api/progreso/registrar-respuesta', {
@@ -185,7 +170,6 @@ function generarGrid(filas: string[], color: string): string {
         }
       }
 
-      // Enviar avance total
       try {
         await fetch('https://web-educativa-api.ferbeatriz.workers.dev/api/progreso/actualizar-avance', {
           method: 'POST',
@@ -193,7 +177,7 @@ function generarGrid(filas: string[], color: string): string {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-            body: JSON.stringify({
+          body: JSON.stringify({
             leccion_id: leccionId,
             materia_id: materiaId,
             total_preguntas: banco.length
@@ -203,7 +187,6 @@ function generarGrid(filas: string[], color: string): string {
         console.warn('[trivia] Error al actualizar avance:', e);
       }
 
-      // Marcar la lección como completada (para que aparezca en el portafolio)
       try {
         const resCompletar = await fetch('https://web-educativa-api.ferbeatriz.workers.dev/api/progreso/completar', {
           method: 'POST',
@@ -230,11 +213,7 @@ function generarGrid(filas: string[], color: string): string {
       } catch (e) {
         console.warn('[trivia] Error al marcar lección como completada:', e);
       }
-
     }
-
-
-
 
     function actualizarProgreso() {
       const vistas = leerVistas(leccionId, 'trivia').length;
@@ -247,16 +226,12 @@ function generarGrid(filas: string[], color: string): string {
     function renderPregunta(p, i, total) {
       const c = COLORES_DIFICULTAD[p.dificultad] || COLORES_DIFICULTAD.media;
 
-      // Mezclar opciones aleatoriamente para evitar sesgo de letra B
       const opcionesMezcladas = [...p.opciones];
-      // Algoritmo de Fisher-Yates
       for (let j = opcionesMezcladas.length - 1; j > 0; j--) {
         const k = Math.floor(Math.random() * (j + 1));
         [opcionesMezcladas[j], opcionesMezcladas[k]] = [opcionesMezcladas[k], opcionesMezcladas[j]];
       }
 
-
-     // Recuperar el nuevo índice de la respuesta correcta después de mezclar
       const indiceCorrectoOriginal = p.respuesta_correcta;
       const nuevaRespuestaCorrecta = opcionesMezcladas.indexOf(p.opciones[indiceCorrectoOriginal]);
 
@@ -287,13 +262,17 @@ function generarGrid(filas: string[], color: string): string {
     }
 
     function renderizarSesion() {
-      seleccionActual = seleccionarPreguntas(
-        banco,
-        cantidadPorSesion,
-        leccionId,
-        'trivia',
-        distribucion
-      );
+      if (modoExamen) {
+        seleccionActual = banco;
+      } else {
+        seleccionActual = seleccionarPreguntas(
+          banco,
+          cantidadPorSesion,
+          leccionId,
+          'trivia',
+          distribucion
+        );
+      }
 
       preguntasDiv.innerHTML = seleccionActual
         .map((p, i) => renderPregunta(p, i, seleccionActual.length))
@@ -343,9 +322,7 @@ function generarGrid(filas: string[], color: string): string {
         }
       });
 
-
-      // Recolectar respuestas para enviar al backend
-      const respuestasParaEnviar: { id: string, es_correcta: boolean, tipo: 'multiple' }[] = [];
+      const respuestasParaEnviar = [];
       preguntasDOM.forEach(preg => {
         const id = preg.dataset.id;
         const correcta = parseInt(preg.dataset.correcta);
@@ -360,7 +337,6 @@ function generarGrid(filas: string[], color: string): string {
         }
       });
 
-      // Enviar al backend (sin bloquear la UI)
       enviarRespuestasAlBackend(respuestasParaEnviar);
 
       const total = preguntasDOM.length;

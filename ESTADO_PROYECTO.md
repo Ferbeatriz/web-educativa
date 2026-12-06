@@ -442,6 +442,25 @@ web-educativa/
 - Probar el flujo completo de la lección con una alumna real.
 - Avanzar a la Semana 6 del Mes 2 (Página pública).
 
+
+## ✅ Actualización 2026-12-05 (Módulo de Ajedrez)
+
+**Lo que se logró:**
+- **Nuevo componente:** `TutorAjedrez.astro` con tablero interactivo de 8x8, piezas SVG clásicas (blanco/negro) y estética de madera.
+- **Tres niveles de dificultad:** 
+  - 🦉 Búho Sabio (Fácil): Movimientos aleatorios.
+  - 🦊 Zorro Astuto (Intermedio): Prioriza capturas.
+  - 🐉 Dragón de Fuego (Difícil): Movimientos aleatorios (pendiente motor real).
+- **Tutor integrado:** Panel lateral con mensajes de la "Maestra del Bosque", historial de jugadas en lenguaje natural (ej. "Peón a e4") y reinicio de partida.
+- **Integración en el dashboard:** Tarjeta de "Ajedrez" agregada en la grilla de materias, junto a Música. 
+- **Página dedicada:** `/ajedrez` que renderiza el componente completo.
+
+**Pendientes para la próxima sesión:**
+- Implementar motor de ajedrez real (Minimax) para el nivel "Dragón de Fuego".
+- Agregar los skins intercambiables (Bosque, Brujas, Navidad, Fútbol, Espacio) como estaba planificado.
+- Probar con la alumna piloto.
+
+
 ## ✅ Actualización 2026-12-04 (Ronda 3 - Simulador en todos los ejercicios)
 
 **Lo que se logró:**

@@ -364,6 +364,7 @@ const esEjerciciosGuiados = leccion.tipo === 'ejercicios-guiados';
             banco={leccion.banco_trivia}
             leccionId={leccion.id}
             materiaId={materia.id}
+            modoExamen={leccion.modo_examen === true}
             cantidadPorSesion={leccion.trivia_por_sesion || 10}
           />
         </section>

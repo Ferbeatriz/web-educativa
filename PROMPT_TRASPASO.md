@@ -67,6 +67,28 @@ Por favor, lee esos archivos primero y luego continuamos."
 - Probar la lección completa con la alumna piloto.
 - Avanzar a la Semana 6 del Mes 2 (Página pública "¿qué aprende esta semana?").
 
+## 📋 Resumen de la sesión del 2026-12-05
+
+**Objetivo de la sesión:** Crear el módulo de Ajedrez desde cero e integrarlo en el dashboard.
+
+**Lo que se logró:**
+- Se creó el componente `TutorAjedrez.astro` con tablero de madera, piezas SVG y tres niveles.
+- Se implementó el tutor con mensajes e historial en lenguaje natural.
+- Se integró una tarjeta de acceso en el dashboard principal (`index.astro`), junto a las materias.
+- Se creó la página `/ajedrez` para renderizar el componente.
+
+**Decisiones tomadas:**
+- Se usaron SVG clásicos (estilo Chess.com) para las piezas.
+- Se implementó el "Modo Práctica" (el aprendizaje desde cero queda para cuando se necesite).
+- El nivel "Dragón de Fuego" por ahora es aleatorio; se dejó pendiente el motor Minimax para la próxima iteración.
+
+**Pendientes para la próxima sesión:**
+- Implementar motor de ajedrez real para el nivel difícil.
+- Agregar skins intercambiables (Bosque, Brujas, Navidad, Fútbol, Espacio).
+- Probar con la alumna piloto.
+
+
+
 ## 📋 Resumen de la sesión del 2026-12-03
 
 **Objetivo de la sesión:** Crear un simulador de división por agrupación con dibujo a mano alzada.
