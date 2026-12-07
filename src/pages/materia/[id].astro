@@ -186,12 +186,13 @@ const tieneCursos = materia.cursos_especiales && materia.cursos_especiales.lengt
         .filter((l: any) => l.activa !== false)
         .sort((a: any, b: any) => a.orden - b.orden);
       const tieneGrupos = leccionesActivas.some((l: any) => l.grupo);
-            const grupoLabels: Record<string, string> = {
+              const grupoLabels: Record<string, string> = {
         multiplicacion: 'Multiplicación',
         resta: 'Sustracción',
         division: 'División',
         fracciones: 'Fracciones',
         medicion: 'Área y Perímetro',
+        general: 'Examen Final', // <--- NUEVO
       };
       const grupoEmojis: Record<string, string> = {
         multiplicacion: '🔢',
@@ -199,6 +200,7 @@ const tieneCursos = materia.cursos_especiales && materia.cursos_especiales.lengt
         division: '➗',
         fracciones: '🍕',
         medicion: '📏',
+        general: '📝', // <--- NUEVO
       };
       const grupoDesc: Record<string, string> = {
         multiplicacion: 'Propiedades y operaciones de multiplicación',
@@ -206,6 +208,7 @@ const tieneCursos = materia.cursos_especiales && materia.cursos_especiales.lengt
         division: 'Introducción, reparto y problemas',
         fracciones: 'Introducción, comparación y ordenamiento',
         medicion: 'Cálculo de perímetro y área de figuras',
+        general: 'Pon a prueba todo lo que has aprendido.', // <--- NUEVO
       };
       const groupOrder = ['multiplicacion', 'resta', 'division', 'fracciones', 'medicion', 'general'];
       const gruposMap: Record<string, any[]> = {};

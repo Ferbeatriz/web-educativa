@@ -226,10 +226,11 @@
     },
 
 
-    {
+       {
       "id": "examen-final-1",
       "titulo": "Examen Final I",
       "emoji": "📝",
+      "categoria": "Examen Final",
       "orden": 20,
       "nivel": "intermedio",
       "duracion_estimada_min": 30,
@@ -240,6 +241,7 @@
       "id": "examen-final-2",
       "titulo": "Examen Final II",
       "emoji": "📝",
+      "categoria": "Examen Final",
       "orden": 21,
       "nivel": "intermedio",
       "duracion_estimada_min": 30,
