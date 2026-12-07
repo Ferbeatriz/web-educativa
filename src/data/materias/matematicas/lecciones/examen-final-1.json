@@ -1,0 +1,493 @@
+{
+  "id": "examen-final-1",
+  "titulo": "Examen Final I 📝",
+  "categoria": "Matemáticas",
+  "emoji": "📝",
+  "progreso_puntos": 100,
+  "modo_examen": true,
+  "contenido_modulos": [
+    "## 🎯 Examen Final I\n\nEste examen contiene 60 preguntas que cubren todos los temas del módulo. Lee con atención y elige la respuesta correcta."
+  ],
+  "banco_trivia": [
+    {
+      "id": "s01",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve la suma: 345 + 278 = ?",
+      "opciones": ["523", "623", "513", "633"],
+      "respuesta_correcta": 1,
+      "explicacion": "5+8=13 (escribimos 3 y llevamos 1), 4+7+1=12 (escribimos 2 y llevamos 1), 3+2+1=6. Total: 623."
+    },
+    {
+      "id": "s02",
+      "dificultad": "dificil",
+      "pregunta": "En una biblioteca hay 452 libros de cuentos y llegan 265 libros nuevos. ¿Cuántos libros hay en total?",
+      "opciones": ["717", "607", "727", "617"],
+      "respuesta_correcta": 0,
+      "explicacion": "452 + 265 = 717 libros en total."
+    },
+    {
+      "id": "s03",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve la suma: 567 + 128 = ?",
+      "opciones": ["685", "675", "695", "705"],
+      "respuesta_correcta": 2,
+      "explicacion": "7+8=15 (escribimos 5 y llevamos 1), 6+2+1=9, 5+1=6. Total: 695."
+    },
+    {
+      "id": "s04",
+      "dificultad": "dificil",
+      "pregunta": "En un parque hay 435 niños en bicicleta y 289 en patines. ¿Cuántos niños hay en total?",
+      "opciones": ["714", "724", "624", "734"],
+      "respuesta_correcta": 1,
+      "explicacion": "435 + 289 = 724. 5+9=14 (escribimos 4 y llevamos 1), 3+8+1=12 (escribimos 2 y llevamos 1), 4+2+1=7. Total: 724."
+    },
+    {
+      "id": "s05",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve la suma: 789 + 156 = ?",
+      "opciones": ["935", "945", "845", "955"],
+      "respuesta_correcta": 1,
+      "explicacion": "9+6=15 (escribimos 5 y llevamos 1), 8+5+1=14 (escribimos 4 y llevamos 1), 7+1+1=9. Total: 945."
+    },
+    {
+      "id": "s06",
+      "dificultad": "muy_dificil",
+      "pregunta": "Una caja tiene 456 bolitas rojas y 378 bolitas azules. ¿Cuántas bolitas hay en total?",
+      "opciones": ["824", "834", "744", "844"],
+      "respuesta_correcta": 1,
+      "explicacion": "456 + 378 = 834. 6+8=14, 5+7+1=13, 4+3+1=8. Total: 834."
+    },
+    {
+      "id": "s07",
+      "dificultad": "dificil",
+      "pregunta": "Si sumamos 234 + 123 + 432, ¿cuál es el resultado?",
+      "opciones": ["789", "779", "799", "689"],
+      "respuesta_correcta": 0,
+      "explicacion": "234 + 123 = 357. Luego 357 + 432 = 789."
+    },
+    {
+      "id": "s08",
+      "dificultad": "dificil",
+      "pregunta": "Calcula: 245 + 156 = ?",
+      "opciones": ["391", "401", "411", "381"],
+      "respuesta_correcta": 1,
+      "explicacion": "5+6=11 (escribimos 1 y llevamos 1), 4+5+1=10 (escribimos 0 y llevamos 1), 2+1+1=4. Total: 401."
+    },
+    {
+      "id": "s09",
+      "dificultad": "muy_dificil",
+      "pregunta": "Un tren tiene 678 pasajeros y en la estación suben 234 más. ¿Cuántos pasajeros hay ahora?",
+      "opciones": ["812", "902", "912", "922"],
+      "respuesta_correcta": 2,
+      "explicacion": "678 + 234 = 912. 8+4=12, 7+3+1=11, 6+2+1=9. Total: 912."
+    },
+    {
+      "id": "s10",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 876 + 543 = ?",
+      "opciones": ["1419", "1429", "1319", "1439"],
+      "respuesta_correcta": 0,
+      "explicacion": "6+3=9, 7+4=11 (escribimos 1 y llevamos 1), 8+5+1=14. Total: 1419."
+    },
+    {
+      "id": "r01",
+      "dificultad": "dificil",
+      "pregunta": "Realiza la resta con reserva: 634 - 287 = ?",
+      "opciones": ["447", "347", "457", "353"],
+      "respuesta_correcta": 1,
+      "explicacion": "4-7 no se puede, pedimos 1 a las decenas: 14-7=7. 2-8 no se puede, pedimos 1 a las centenas: 12-8=4. 5-2=3. Resultado: 347."
+    },
+    {
+      "id": "r02",
+      "dificultad": "dificil",
+      "pregunta": "Realiza la resta: 800 - 356 = ?",
+      "opciones": ["444", "544", "454", "434"],
+      "respuesta_correcta": 0,
+      "explicacion": "0-6 no se puede, pedimos: 10-6=4. 9-5=4. 7-3=4. Resultado: 444."
+    },
+    {
+      "id": "r03",
+      "dificultad": "dificil",
+      "pregunta": "En una tienda había 956 dulces y se vendieron 438. ¿Cuántos dulces quedan?",
+      "opciones": ["528", "518", "508", "498"],
+      "respuesta_correcta": 1,
+      "explicacion": "956 - 438 = 518."
+    },
+    {
+      "id": "r04",
+      "dificultad": "muy_dificil",
+      "pregunta": "Calcula: 734 - 189 = ?",
+      "opciones": ["545", "555", "445", "565"],
+      "respuesta_correcta": 0,
+      "explicacion": "4-9 no se puede, pedimos: 14-9=5. 2-8 no se puede, pedimos: 12-8=4. 6-1=5. Total: 545."
+    },
+    {
+      "id": "r05",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 678 - 245 = ?",
+      "opciones": ["433", "423", "443", "413"],
+      "respuesta_correcta": 0,
+      "explicacion": "8-5=3, 7-4=3, 6-2=4. Resultado: 433."
+    },
+    {
+      "id": "r06",
+      "dificultad": "dificil",
+      "pregunta": "Una empresa tenía 809 sillas y donó 267. ¿Cuántas sillas le quedan?",
+      "opciones": ["542", "642", "532", "552"],
+      "respuesta_correcta": 0,
+      "explicacion": "809 - 267 = 542."
+    },
+    {
+      "id": "r07",
+      "dificultad": "dificil",
+      "pregunta": "Realiza la resta: 900 - 345 = ?",
+      "opciones": ["555", "565", "655", "545"],
+      "respuesta_correcta": 0,
+      "explicacion": "900 - 345 = 555."
+    },
+    {
+      "id": "r08",
+      "dificultad": "muy_dificil",
+      "pregunta": "Calcula: 1000 - 478 = ?",
+      "opciones": ["522", "512", "532", "622"],
+      "respuesta_correcta": 0,
+      "explicacion": "1000 - 478 = 522."
+    },
+    {
+      "id": "r09",
+      "dificultad": "dificil",
+      "pregunta": "Había 765 personas en un concierto y salieron 389. ¿Cuántas personas quedan?",
+      "opciones": ["376", "386", "366", "476"],
+      "respuesta_correcta": 0,
+      "explicacion": "765 - 389 = 376."
+    },
+    {
+      "id": "r10",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 421 - 156 = ?",
+      "opciones": ["265", "275", "255", "365"],
+      "respuesta_correcta": 0,
+      "explicacion": "421 - 156 = 265."
+    },
+    {
+      "id": "m01",
+      "dificultad": "dificil",
+      "pregunta": "Una caja tiene 25 cajas de lápices. Cada caja contiene 12 lápices. ¿Cuántos lápices hay en total?",
+      "opciones": ["300", "250", "312", "325"],
+      "respuesta_correcta": 0,
+      "explicacion": "25 x 12 = 300."
+    },
+    {
+      "id": "m02",
+      "dificultad": "dificil",
+      "pregunta": "Un supermercado tiene 18 cajas con 24 botellas de jugo cada una. ¿Cuántas botellas hay en total?",
+      "opciones": ["432", "422", "442", "452"],
+      "respuesta_correcta": 0,
+      "explicacion": "18 x 24 = 432."
+    },
+    {
+      "id": "m03",
+      "dificultad": "dificil",
+      "pregunta": "¿Qué propiedad de la multiplicación se aplica en 4 x 5 = 5 x 4?",
+      "opciones": ["Propiedad distributiva", "Propiedad conmutativa", "Propiedad asociativa", "Propiedad del elemento neutro"],
+      "respuesta_correcta": 1,
+      "explicacion": "La propiedad conmutativa dice que el orden de los factores no altera el producto."
+    },
+    {
+      "id": "m04",
+      "dificultad": "muy_dificil",
+      "pregunta": "Aplica la propiedad distributiva: 7 x (4 + 3) = ?",
+      "opciones": ["7 x 4 + 7 x 3", "7 + 4 x 7 + 3", "7 x 4 x 7 x 3", "7 + 4 + 3"],
+      "respuesta_correcta": 0,
+      "explicacion": "La propiedad distributiva multiplica el factor por cada sumando: 7 x 4 + 7 x 3."
+    },
+    {
+      "id": "m05",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 34 x 15 = ?",
+      "opciones": ["510", "500", "520", "530"],
+      "respuesta_correcta": 0,
+      "explicacion": "34 x 10 = 340, 34 x 5 = 170. Total: 340 + 170 = 510."
+    },
+    {
+      "id": "m06",
+      "dificultad": "dificil",
+      "pregunta": "Calcula: 56 x 12 = ?",
+      "opciones": ["672", "662", "682", "692"],
+      "respuesta_correcta": 0,
+      "explicacion": "56 x 10 = 560, 56 x 2 = 112. Total: 560 + 112 = 672."
+    },
+    {
+      "id": "m07",
+      "dificultad": "dificil",
+      "pregunta": "Si un libro tiene 45 páginas, ¿cuántas páginas tendrán 12 libros iguales?",
+      "opciones": ["540", "530", "550", "560"],
+      "respuesta_correcta": 0,
+      "explicacion": "45 x 12 = 540 páginas."
+    },
+    {
+      "id": "m08",
+      "dificultad": "muy_dificil",
+      "pregunta": "Resuelve: 98 x 23 = ?",
+      "opciones": ["2254", "2244", "2264", "2274"],
+      "respuesta_correcta": 0,
+      "explicacion": "98 x 20 = 1960, 98 x 3 = 294. Total: 1960 + 294 = 2254."
+    },
+    {
+      "id": "m09",
+      "dificultad": "dificil",
+      "pregunta": "Una granja tiene 15 gallinas. Si cada gallina pone 3 huevos al día, ¿cuántos huevos ponen en 7 días?",
+      "opciones": ["315", "305", "325", "335"],
+      "respuesta_correcta": 0,
+      "explicacion": "15 gallinas x 3 huevos = 45 huevos al día. 45 x 7 = 315 huevos."
+    },
+    {
+      "id": "m10",
+      "dificultad": "dificil",
+      "pregunta": "¿Cuánto es 67 x 11?",
+      "opciones": ["737", "727", "747", "757"],
+      "respuesta_correcta": 0,
+      "explicacion": "67 x 10 = 670, 67 x 1 = 67. Total: 670 + 67 = 737."
+    },
+    {
+      "id": "d01",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 84 ÷ 4 = ?",
+      "opciones": ["21", "20", "22", "24"],
+      "respuesta_correcta": 0,
+      "explicacion": "8 ÷ 4 = 2, 4 ÷ 4 = 1. Resultado: 21."
+    },
+    {
+      "id": "d02",
+      "dificultad": "dificil",
+      "pregunta": "María tiene 96 láminas y las reparte en 8 sobres iguales. ¿Cuántas láminas van en cada sobre?",
+      "opciones": ["10", "12", "14", "16"],
+      "respuesta_correcta": 1,
+      "explicacion": "96 ÷ 8 = 12."
+    },
+    {
+      "id": "d03",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 96 ÷ 6 = ?",
+      "opciones": ["14", "16", "18", "12"],
+      "respuesta_correcta": 1,
+      "explicacion": "9 ÷ 6 = 1 y sobra 3, bajamos el 6 y formamos 36. 36 ÷ 6 = 6. Resultado: 16."
+    },
+    {
+      "id": "d04",
+      "dificultad": "muy_dificil",
+      "pregunta": "Una fábrica produce 156 galletas y las empaca en cajas de 6. ¿Cuántas cajas se llenan?",
+      "opciones": ["24", "26", "28", "22"],
+      "respuesta_correcta": 1,
+      "explicacion": "156 ÷ 6 = 26."
+    },
+    {
+      "id": "d05",
+      "dificultad": "dificil",
+      "pregunta": "Calcula: 144 ÷ 12 = ?",
+      "opciones": ["10", "11", "12", "13"],
+      "respuesta_correcta": 2,
+      "explicacion": "144 ÷ 12 = 12."
+    },
+    {
+      "id": "d06",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 225 ÷ 15 = ?",
+      "opciones": ["13", "14", "15", "16"],
+      "respuesta_correcta": 2,
+      "explicacion": "225 ÷ 15 = 15."
+    },
+    {
+      "id": "d07",
+      "dificultad": "dificil",
+      "pregunta": "En una granja hay 84 huevos y se guardan en cajas de 12. ¿Cuántas cajas se necesitan?",
+      "opciones": ["6", "7", "8", "9"],
+      "respuesta_correcta": 1,
+      "explicacion": "84 ÷ 12 = 7 cajas."
+    },
+    {
+      "id": "d08",
+      "dificultad": "muy_dificil",
+      "pregunta": "Calcula: 368 ÷ 16 = ?",
+      "opciones": ["21", "22", "23", "24"],
+      "respuesta_correcta": 2,
+      "explicacion": "368 ÷ 16 = 23."
+    },
+    {
+      "id": "d09",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 195 ÷ 15 = ?",
+      "opciones": ["11", "12", "13", "14"],
+      "respuesta_correcta": 2,
+      "explicacion": "195 ÷ 15 = 13."
+    },
+    {
+      "id": "d10",
+      "dificultad": "dificil",
+      "pregunta": "Si reparto 240 lápices entre 20 niños, ¿cuántos lápices recibe cada uno?",
+      "opciones": ["10", "11", "12", "13"],
+      "respuesta_correcta": 2,
+      "explicacion": "240 ÷ 20 = 12 lápices por niño."
+    },
+    {
+      "id": "f01",
+      "dificultad": "dificil",
+      "pregunta": "¿Cuál de las siguientes fracciones es mayor que 3/5?",
+      "opciones": ["2/5", "1/5", "4/5", "1/2"],
+      "respuesta_correcta": 2,
+      "explicacion": "4/5 es mayor que 3/5 porque tiene el mismo denominador pero mayor numerador."
+    },
+    {
+      "id": "f02",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve la suma de fracciones: 1/4 + 2/4 = ?",
+      "opciones": ["3/8", "2/4", "3/4", "1/2"],
+      "respuesta_correcta": 2,
+      "explicacion": "Sumamos los numeradores: 1+2=3. Resultado: 3/4."
+    },
+    {
+      "id": "f03",
+      "dificultad": "dificil",
+      "pregunta": "Ordena de menor a mayor: 2/4, 1/4, 3/4.",
+      "opciones": ["3/4, 2/4, 1/4", "1/4, 2/4, 3/4", "2/4, 1/4, 3/4", "1/4, 3/4, 2/4"],
+      "respuesta_correcta": 1,
+      "explicacion": "Con el mismo denominador, ordenamos por el numerador: 1 < 2 < 3. Por lo tanto: 1/4, 2/4, 3/4."
+    },
+    {
+      "id": "f04",
+      "dificultad": "muy_dificil",
+      "pregunta": "Resuelve: 3/5 - 1/5 = ?",
+      "opciones": ["2/10", "2/5", "4/5", "1/5"],
+      "respuesta_correcta": 1,
+      "explicacion": "Restamos los numeradores: 3-1=2. Resultado: 2/5."
+    },
+    {
+      "id": "f05",
+      "dificultad": "dificil",
+      "pregunta": "¿Cuál de estas fracciones es equivalente a 1/2?",
+      "opciones": ["2/3", "2/4", "3/4", "1/3"],
+      "respuesta_correcta": 1,
+      "explicacion": "2/4 es equivalente a 1/2 porque al simplificar 2/4 obtenemos 1/2."
+    },
+    {
+      "id": "f06",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 2/7 + 3/7 = ?",
+      "opciones": ["5/14", "5/7", "6/7", "1/7"],
+      "respuesta_correcta": 1,
+      "explicacion": "Sumamos los numeradores: 2+3=5. Resultado: 5/7."
+    },
+    {
+      "id": "f07",
+      "dificultad": "dificil",
+      "pregunta": "Si un pastel se divide en 8 partes iguales y te comes 3, ¿qué fracción del pastel te comiste?",
+      "opciones": ["3/8", "5/8", "3/5", "1/8"],
+      "respuesta_correcta": 0,
+      "explicacion": "Te comiste 3 de 8 partes, lo que se representa como 3/8."
+    },
+    {
+      "id": "f08",
+      "dificultad": "muy_dificil",
+      "pregunta": "¿Cuál es mayor: 2/3 o 3/4?",
+      "opciones": ["2/3", "3/4", "Son iguales", "No se puede comparar"],
+      "respuesta_correcta": 1,
+      "explicacion": "3/4 es mayor que 2/3 porque 3/4 equivale a 9/12 y 2/3 a 8/12."
+    },
+    {
+      "id": "f09",
+      "dificultad": "dificil",
+      "pregunta": "Resuelve: 5/9 - 2/9 = ?",
+      "opciones": ["3/9", "3/18", "7/9", "2/9"],
+      "respuesta_correcta": 0,
+      "explicacion": "Restamos los numeradores: 5-2=3. Resultado: 3/9 (o 1/3 simplificado)."
+    },
+    {
+      "id": "f10",
+      "dificultad": "dificil",
+      "pregunta": "Ordena de mayor a menor: 1/2, 1/4, 3/4.",
+      "opciones": ["1/2, 1/4, 3/4", "3/4, 1/2, 1/4", "1/4, 1/2, 3/4", "3/4, 1/4, 1/2"],
+      "respuesta_correcta": 1,
+      "explicacion": "3/4 es el mayor, luego 1/2 (que es 2/4) y finalmente 1/4."
+    },
+    {
+      "id": "a01",
+      "dificultad": "dificil",
+      "pregunta": "Calcula el perímetro de un cuadrado cuyos lados miden 7 cm.",
+      "opciones": ["14 cm", "21 cm", "28 cm", "49 cm"],
+      "respuesta_correcta": 2,
+      "explicacion": "El perímetro del cuadrado es 4 x lado: 4 x 7 = 28 cm."
+    },
+    {
+      "id": "a02",
+      "dificultad": "dificil",
+      "pregunta": "Calcula el área de un rectángulo cuyos lados miden 8 cm y 5 cm.",
+      "opciones": ["13 cm²", "26 cm²", "40 cm²", "80 cm²"],
+      "respuesta_correcta": 2,
+      "explicacion": "El área del rectángulo es base x altura: 8 x 5 = 40 cm²."
+    },
+    {
+      "id": "a03",
+      "dificultad": "dificil",
+      "pregunta": "¿Cuál es el perímetro de un rectángulo que mide 6 cm de largo y 4 cm de ancho?",
+      "opciones": ["10 cm", "20 cm", "24 cm", "30 cm"],
+      "respuesta_correcta": 1,
+      "explicacion": "Perímetro = 2 x (largo + ancho) = 2 x (6 + 4) = 20 cm."
+    },
+    {
+      "id": "a04",
+      "dificultad": "muy_dificil",
+      "pregunta": "Calcula el área de un cuadrado cuyos lados miden 9 cm.",
+      "opciones": ["18 cm²", "36 cm²", "81 cm²", "90 cm²"],
+      "respuesta_correcta": 2,
+      "explicacion": "El área del cuadrado es lado x lado: 9 x 9 = 81 cm²."
+    },
+    {
+      "id": "a05",
+      "dificultad": "dificil",
+      "pregunta": "Una figura irregular tiene 5 lados que miden 3 cm, 4 cm, 5 cm, 3 cm y 2 cm. ¿Cuál es su perímetro?",
+      "opciones": ["15 cm", "16 cm", "17 cm", "18 cm"],
+      "respuesta_correcta": 2,
+      "explicacion": "Sumamos todos los lados: 3+4+5+3+2 = 17 cm."
+    },
+    {
+      "id": "a06",
+      "dificultad": "dificil",
+      "pregunta": "Si el perímetro de un cuadrado es 24 cm, ¿cuánto mide cada lado?",
+      "opciones": ["4 cm", "5 cm", "6 cm", "8 cm"],
+      "respuesta_correcta": 2,
+      "explicacion": "24 ÷ 4 = 6 cm por lado."
+    },
+    {
+      "id": "a07",
+      "dificultad": "dificil",
+      "pregunta": "Calcula el área de un rectángulo de 10 cm de largo y 3 cm de ancho.",
+      "opciones": ["13 cm²", "26 cm²", "30 cm²", "40 cm²"],
+      "respuesta_correcta": 2,
+      "explicacion": "10 x 3 = 30 cm²."
+    },
+    {
+      "id": "a08",
+      "dificultad": "muy_dificil",
+      "pregunta": "Un jardín rectangular mide 12 m de largo y 7 m de ancho. ¿Cuál es su perímetro?",
+      "opciones": ["19 m", "28 m", "38 m", "84 m"],
+      "respuesta_correcta": 2,
+      "explicacion": "Perímetro = 2 x (12 + 7) = 2 x 19 = 38 m."
+    },
+    {
+      "id": "a09",
+      "dificultad": "dificil",
+      "pregunta": "Calcula el área de una figura irregular que tiene 4 cuadraditos de 1 cm² cada uno.",
+      "opciones": ["3 cm²", "4 cm²", "5 cm²", "6 cm²"],
+      "respuesta_correcta": 1,
+      "explicacion": "Si hay 4 cuadraditos de 1 cm², el área total es 4 cm²."
+    },
+    {
+      "id": "a10",
+      "dificultad": "dificil",
+      "pregunta": "Una ventana cuadrada tiene lados de 5 metros. ¿Cuál es su área?",
+      "opciones": ["10 m²", "20 m²", "25 m²", "30 m²"],
+      "respuesta_correcta": 2,
+      "explicacion": "Área = lado x lado = 5 x 5 = 25 m²."
+    }
+  ]
+}

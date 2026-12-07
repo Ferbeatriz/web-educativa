@@ -223,7 +223,30 @@
       "archivo": "lecciones/actividades-area-perimetro.json",
       "activo": true,
       "grupo": "medicion"
+    },
+
+
+    {
+      "id": "examen-final-1",
+      "titulo": "Examen Final I",
+      "emoji": "📝",
+      "orden": 20,
+      "nivel": "intermedio",
+      "duracion_estimada_min": 30,
+      "archivo": "lecciones/examen-final-1.json",
+      "activa": true
+    },
+    {
+      "id": "examen-final-2",
+      "titulo": "Examen Final II",
+      "emoji": "📝",
+      "orden": 21,
+      "nivel": "intermedio",
+      "duracion_estimada_min": 30,
+      "archivo": "lecciones/examen-final-2.json",
+      "activa": true
     }
+
 
   ]
 }
