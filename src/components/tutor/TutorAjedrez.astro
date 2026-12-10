@@ -42,6 +42,16 @@
         <div id="historial-lista"></div>
       </div>
 
+
+      <button id="btn-resaltado" class="btn-secundario" style="width: 100%; margin-bottom: 0.5rem; background: #F3F4F6; color: #4B5563; border: none; padding: 0.75rem; border-radius: 10px; font-weight: 800; cursor: pointer;">
+        🔍 Ocultar movimientos
+      </button>
+
+
+
+
+
+
       <button id="btn-reiniciar" class="btn-reiniciar">&#128260; Reiniciar partida</button>
     </div>
   </div>
@@ -62,6 +72,7 @@
     let juego = new Chess();
     let piezaSeleccionada = null;
     let nivelActual = 'facil';
+    let resaltadoActivo = true; // <-- NUEVO
 
     // --- SVG CON COLORES HARDCODEADOS (sin currentColor) ---
     // --- SVG CLÁSICOS CON CUERPO SÓLIDO ---
@@ -118,11 +129,13 @@
       }
     }
 
-    function manejarClick(fila, col) {
+        function manejarClick(fila, col) {
       if (juego.turn() !== 'w') return;
 
       const pieza = juego.get(convertirAAlgebraico(fila, col));
+      const casillaActual = document.querySelector(`[data-fila="${fila}"][data-col="${col}"]`);
 
+      // Si ya hay una pieza seleccionada, intentamos mover
       if (piezaSeleccionada) {
         try {
           const movimiento = juego.move({ from: piezaSeleccionada, to: convertirAAlgebraico(fila, col), promotion: 'q' });
@@ -138,9 +151,37 @@
           renderizarTablero();
         }
       } else {
+        // Seleccionar pieza
         if (pieza && pieza.color === 'w') {
           piezaSeleccionada = convertirAAlgebraico(fila, col);
-          resaltarCasilla(fila, col);
+          
+          // --- NUEVO: Resaltar movimientos válidos ---
+          renderizarTablero(); // Limpiar selecciones anteriores
+          const casillaNueva = document.querySelector(`[data-fila="${fila}"][data-col="${col}"]`);
+          if (casillaNueva) {
+            casillaNueva.style.boxShadow = 'inset 0 0 0 4px #34D399';
+            casillaNueva.style.backgroundColor = '#34D399';
+          }
+
+          if (resaltadoActivo) {
+            const movimientosPosibles = juego.moves({ square: piezaSeleccionada, verbose: true });
+            
+            movimientosPosibles.forEach((mov) => {
+              const letras = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+              const colTarget = letras.indexOf(mov.to[0]);
+              const filaTarget = 8 - parseInt(mov.to[1]);
+              
+              const targetCasilla = document.querySelector(`[data-fila="${filaTarget}"][data-col="${colTarget}"]`);
+              if (targetCasilla) {
+                // Si es una captura, pintamos de rojo. Si es movimiento normal, de verde.
+                const esCaptura = mov.flags.includes('c') || mov.flags.includes('e');
+                const color = esCaptura ? '#F87171' : '#A7F3D0';
+                targetCasilla.style.backgroundColor = color;
+                targetCasilla.style.boxShadow = `inset 0 0 0 2px ${esCaptura ? '#EF4444' : '#10B981'}`;
+              }
+            });
+          }
+          // --- FIN DEL RESALTADO ---
         }
       }
     }
@@ -223,6 +264,17 @@
       if (mensajeEl) mensajeEl.innerHTML = '<p>¡Hola! Soy la Maestra del Bosque. Mueve una pieza blanca para empezar.</p>';
       renderizarTablero();
     });
+
+    document.getElementById('btn-resaltado')?.addEventListener('click', () => {
+      resaltadoActivo = !resaltadoActivo;
+      const btn = document.getElementById('btn-resaltado');
+      if (btn) {
+        btn.textContent = resaltadoActivo ? '🔍 Ocultar movimientos' : '🔍 Mostrar movimientos';
+      }
+      // Limpiar resaltados actuales
+      renderizarTablero();
+    });
+
 
     nivelBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -429,6 +481,7 @@
     border-bottom: 1px solid #F3F4F6;
     color: #4B5563;
   }
+
 
   .btn-reiniciar {
     background: #8B5CF6;
