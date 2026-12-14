@@ -39,6 +39,19 @@ Por favor, lee esos archivos primero y luego continuamos."
 
 
 ---
+## 📋 Resumen de la sesión del 2026-12-10
+
+**Objetivo de la sesión:** Mejorar la experiencia del ajedrez con resaltado de movimientos.
+
+**Lo que se logró:**
+- Se implementó el resaltado de movimientos válidos al hacer clic en una pieza.
+- Se agregó un botón para activar/desactivar esta ayuda visual.
+- Se mantuvo la estética y la lógica del juego.
+
+**Pendientes para la próxima sesión:**
+- Implementar el Modo Tutorial (lecciones guiadas de jaque mate y enroque).
+- Probar con la alumna piloto.
+
 
 ## 📋 Resumen de la sesión del 2026-12-04
 

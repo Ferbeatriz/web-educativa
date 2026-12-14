@@ -429,6 +429,21 @@ web-educativa/
 ---
 ## ✅ Estado actual 
 
+
+## ✅ Actualización 2026-12-10 (Ajedrez: Resaltado de Movimientos)
+
+**Lo que se logró:**
+- **Resaltado de movimientos válidos:** Al hacer clic en una pieza, se iluminan las casillas a las que puede moverse (verde para movimientos normales, rojo para capturas).
+- **Botón de activar/desactivar:** Un botón en el panel del tutor permite ocultar o mostrar el resaltado, para que las niñas más avanzadas puedan jugar sin pistas.
+- **Mejora visual:** El tablero ahora se siente más "inteligente" y guía a las principiantes sin frustrarlas.
+
+**Pendientes para la próxima sesión:**
+- **Fase 2 del Ajedrez:** Modo Tutorial con lecciones guiadas (jaque mate en 1, enroque, etc.).
+- Probar con la alumna piloto.
+- Avanzar con la Semana 6 del Mes 2 (Página pública).
+
+
+
 ## ✅ Actualización 2026-12-04 (Simulador de División Híbrido)
 
 **Lo que se logró:**
