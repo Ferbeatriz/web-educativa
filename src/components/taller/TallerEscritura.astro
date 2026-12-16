@@ -1,0 +1,985 @@
+---
+// src/components/taller/TallerEscritura.astro
+---
+<div class="taller-container" id="taller-container">
+  <div class="taller-header">
+    <div>
+      <h1>✍️ Taller de Escritura · Cuento</h1>
+      <p class="taller-sub">Escribe tu cuento con la ayuda de la Profesora Pluma.</p>
+    </div>
+    <div class="taller-acciones-top">
+      <button id="btn-nuevo" class="btn-top">✨ Nuevo cuento</button>
+      <button id="btn-mis-cuentos" class="btn-top">📚 Mis cuentos</button>
+    </div>
+  </div>
+
+  <div class="taller-grid">
+    <div class="editor-col">
+      <label for="titulo-input" class="label">Título del cuento</label>
+      <input
+        type="text"
+        id="titulo-input"
+        class="titulo-input"
+        placeholder="Ej: El niño del bosque"
+        maxlength="150"
+      />
+
+      <label for="contenido-textarea" class="label">Tu cuento</label>
+      <textarea
+        id="contenido-textarea"
+        class="contenido-textarea"
+        placeholder="Había una vez..."
+      ></textarea>
+
+      <div class="editor-info">
+        <span id="char-count">0 palabras</span>
+        <span id="estado-actual"></span>
+      </div>
+
+      <div class="editor-acciones">
+        <button id="btn-guardar-borrador" class="btn-borrador">💾 Guardar borrador</button>
+        <button id="btn-terminar" class="btn-terminar">✅ Guardar y terminar</button>
+      </div>
+    </div>
+
+    <div class="chat-col">
+      <div class="chat-header">
+        <span class="chat-avatar">🖋️</span>
+        <div>
+          <div class="chat-nombre">Profesora Pluma</div>
+          <div class="chat-rol">Tu asistente de escritura</div>
+        </div>
+      </div>
+      <div class="chat-mensajes" id="chat-mensajes"></div>
+      <div class="chat-input-area">
+        <textarea
+          id="chat-input"
+          class="chat-input"
+          placeholder="Escríbele a la Profesora..."
+          rows="2"
+        ></textarea>
+        <div class="chat-botones">
+          <button id="btn-sugerencia" class="btn-sugerencia">💡 Pedir sugerencia</button>
+          <button id="btn-enviar" class="btn-enviar">Enviar →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="drawer-cuentos" class="drawer hidden">
+    <div class="drawer-overlay"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3>📚 Mis cuentos</h3>
+        <button id="btn-cerrar-drawer" class="btn-cerrar">✕</button>
+      </div>
+      <div id="lista-cuentos" class="lista-cuentos"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script>
+  import {
+    chatTaller,
+    guardarProduccion,
+    listarProducciones,
+    obtenerProduccion,
+    actualizarProduccion,
+    eliminarProduccion,
+    type Produccion,
+  } from '../../lib/taller-api';
+  import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+  import { getAlumna, isLoggedIn } from '../../lib/auth';
+
+  function iniciarTaller() {
+    if (!isLoggedIn()) {
+      window.location.href = '/login';
+      return;
+    }
+
+    const tituloInput = document.getElementById('titulo-input') as HTMLInputElement;
+    const contenidoTextarea = document.getElementById('contenido-textarea') as HTMLTextAreaElement;
+    const chatMensajes = document.getElementById('chat-mensajes');
+    const chatInput = document.getElementById('chat-input') as HTMLTextAreaElement;
+    const btnEnviar = document.getElementById('btn-enviar');
+    const btnSugerencia = document.getElementById('btn-sugerencia');
+    const btnGuardarBorrador = document.getElementById('btn-guardar-borrador');
+    const btnTerminar = document.getElementById('btn-terminar');
+    const btnNuevo = document.getElementById('btn-nuevo');
+    const btnMisCuentos = document.getElementById('btn-mis-cuentos');
+    const btnCerrarDrawer = document.getElementById('btn-cerrar-drawer');
+    const drawer = document.getElementById('drawer-cuentos');
+    const listaCuentos = document.getElementById('lista-cuentos');
+    const charCount = document.getElementById('char-count');
+    const estadoActual = document.getElementById('estado-actual');
+    const toast = document.getElementById('toast');
+
+    if (
+      !tituloInput ||
+      !contenidoTextarea ||
+      !chatMensajes ||
+      !chatInput ||
+      !btnEnviar ||
+      !btnGuardarBorrador ||
+      !btnTerminar ||
+      !btnNuevo ||
+      !btnMisCuentos ||
+      !drawer ||
+      !listaCuentos
+    ) {
+      return;
+    }
+
+    let produccionActualId: number | null = null;
+    let historialChat: Array<{ role: 'user' | 'assistant'; content: string }> = [];
+
+    function mostrarToast(msg: string, tipo: 'ok' | 'error' = 'ok') {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.className = `toast ${tipo}`;
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function actualizarContador() {
+      const texto = contenidoTextarea.value.trim();
+      const palabras = texto ? texto.split(/\s+/).length : 0;
+      if (charCount) charCount.textContent = `${palabras} ${palabras === 1 ? 'palabra' : 'palabras'}`;
+    }
+
+    function actualizarEstado() {
+      if (!estadoActual) return;
+      estadoActual.textContent = produccionActualId
+        ? `Editando cuento #${produccionActualId}`
+        : 'Nuevo cuento (sin guardar)';
+    }
+
+    function agregarMensaje(role: 'user' | 'assistant', content: string) {
+      if (!chatMensajes) return;
+      const div = document.createElement('div');
+      div.className = `chat-msg chat-msg-${role}`;
+      const burbuja = document.createElement('div');
+      burbuja.className = 'chat-burbuja';
+      burbuja.textContent = content;
+      div.appendChild(burbuja);
+      chatMensajes.appendChild(div);
+      chatMensajes.scrollTop = chatMensajes.scrollHeight;
+    }
+
+    async function enviarAlChat(mensajeUsuario: string) {
+      if (!mensajeUsuario.trim()) return;
+
+      const cuentoActual = contenidoTextarea.value.trim();
+      const contexto = cuentoActual
+        ? `\n\n[Lo que llevo escrito de mi cuento:\n${cuentoActual}]`
+        : '';
+      const mensajeFinal = mensajeUsuario + contexto;
+
+      agregarMensaje('user', mensajeUsuario);
+
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'chat-msg chat-msg-assistant chat-loading';
+      loadingDiv.textContent = 'Profesora Pluma está pensando...';
+      chatMensajes.appendChild(loadingDiv);
+      chatMensajes.scrollTop = chatMensajes.scrollHeight;
+
+      if (btnEnviar instanceof HTMLButtonElement) btnEnviar.disabled = true;
+
+      try {
+        const res = await chatTaller(mensajeFinal, historialChat);
+        loadingDiv.remove();
+
+        if (res.ok && res.reply) {
+          historialChat.push({ role: 'user', content: mensajeUsuario });
+          historialChat.push({ role: 'assistant', content: res.reply });
+          agregarMensaje('assistant', res.reply);
+          if (historialChat.length > 40) historialChat = historialChat.slice(-40);
+        } else {
+          agregarMensaje('assistant', `Lo siento, no pude responder. ${res.error || 'Intenta de nuevo.'}`);
+        }
+      } catch (e) {
+        loadingDiv.remove();
+        agregarMensaje('assistant', 'Hubo un problema de conexión. Intenta de nuevo.');
+      } finally {
+        if (btnEnviar instanceof HTMLButtonElement) btnEnviar.disabled = false;
+      }
+    }
+
+    async function guardarComoBorrador() {
+      const titulo = tituloInput.value.trim() || 'Sin título';
+      const contenido = contenidoTextarea.value.trim();
+      if (!contenido) {
+        mostrarToast('Escribe algo primero para guardar.', 'error');
+        return;
+      }
+      try {
+        if (produccionActualId) {
+          const res = await actualizarProduccion(produccionActualId, { titulo, contenido, estado: 'borrador' });
+          mostrarToast(res.ok ? 'Borrador actualizado ✅' : `Error: ${res.error || 'desconocido'}`, res.ok ? 'ok' : 'error');
+        } else {
+          const res = await guardarProduccion({ genero: 'cuento', titulo, contenido, estado: 'borrador' });
+          if (res.ok && res.id) {
+            produccionActualId = res.id;
+            actualizarEstado();
+            mostrarToast('Borrador guardado ✅');
+          } else {
+            mostrarToast(`Error: ${res.error || 'desconocido'}`, 'error');
+          }
+        }
+      } catch {
+        mostrarToast('Error de conexión', 'error');
+      }
+    }
+
+    async function guardarYTerminar() {
+      const titulo = tituloInput.value.trim() || 'Sin título';
+      const contenido = contenidoTextarea.value.trim();
+      if (!contenido) {
+        mostrarToast('Escribe algo primero para guardar.', 'error');
+        return;
+      }
+      const confirmar = confirm('¿Terminaste tu cuento? Podrás exportarlo a PDF desde "Mis cuentos".');
+      if (!confirmar) return;
+
+      try {
+        if (produccionActualId) {
+          const res = await actualizarProduccion(produccionActualId, { titulo, contenido, estado: 'terminado' });
+          mostrarToast(res.ok ? '¡Cuento terminado! 🎉' : `Error: ${res.error || 'desconocido'}`, res.ok ? 'ok' : 'error');
+        } else {
+          const res = await guardarProduccion({ genero: 'cuento', titulo, contenido, estado: 'terminado' });
+          if (res.ok && res.id) {
+            produccionActualId = res.id;
+            actualizarEstado();
+            mostrarToast('¡Cuento terminado! 🎉');
+          } else {
+            mostrarToast(`Error: ${res.error || 'desconocido'}`, 'error');
+          }
+        }
+      } catch {
+        mostrarToast('Error de conexión', 'error');
+      }
+    }
+
+    function nuevoCuento() {
+      if (contenidoTextarea.value.trim() && produccionActualId === null) {
+        const confirmar = confirm('¿Empezar un cuento nuevo? Se perderá lo que no hayas guardado.');
+        if (!confirmar) return;
+      } else if (produccionActualId !== null && contenidoTextarea.value.trim()) {
+        const confirmar = confirm('¿Empezar un cuento nuevo? El actual ya está guardado.');
+        if (!confirmar) return;
+      }
+      tituloInput.value = '';
+      contenidoTextarea.value = '';
+      chatMensajes.innerHTML = '';
+      historialChat = [];
+      produccionActualId = null;
+      actualizarContador();
+      actualizarEstado();
+      mostrarToast('Nuevo cuento iniciado ✨');
+      agregarMensaje(
+        'assistant',
+        'Empecemos un cuento nuevo. Escríbeme en el editor tu primera frase, o pregúntame lo que quieras antes de empezar.'
+      );
+    }
+
+    async function abrirCuento(id: number) {
+      try {
+        const res = await obtenerProduccion(id);
+        if (res.ok && res.produccion) {
+          tituloInput.value = res.produccion.titulo || '';
+          contenidoTextarea.value = res.produccion.contenido;
+          produccionActualId = res.produccion.id;
+          historialChat = [];
+          chatMensajes.innerHTML = '';
+          actualizarContador();
+          actualizarEstado();
+          cerrarDrawer();
+          mostrarToast(`Cuento "${res.produccion.titulo}" cargado`);
+          agregarMensaje(
+            'assistant',
+            'Cargamos tu cuento. ¿Quieres seguir escribiendo, o prefieres que te dé una sugerencia?'
+          );
+        }
+      } catch {
+        mostrarToast('Error al cargar el cuento', 'error');
+      }
+    }
+
+    async function eliminarCuento(id: number, titulo: string) {
+      const confirmar = confirm(`¿Eliminar el cuento "${titulo}"? Esta acción no se puede deshacer.`);
+      if (!confirmar) return;
+      try {
+        const res = await eliminarProduccion(id);
+        if (res.ok) {
+          if (produccionActualId === id) {
+            produccionActualId = null;
+            actualizarEstado();
+          }
+          await cargarListaCuentos();
+          mostrarToast('Cuento eliminado');
+        } else {
+          mostrarToast(`Error: ${res.error || 'desconocido'}`, 'error');
+        }
+      } catch {
+        mostrarToast('Error al eliminar', 'error');
+      }
+    }
+
+    async function exportarPDF(id: number) {
+      try {
+        const res = await obtenerProduccion(id);
+        if (!res.ok || !res.produccion) return;
+        const p = res.produccion;
+
+        const alumna = getAlumna();
+        const nombreAlumna = alumna?.nombre || 'Alumna';
+
+        const pdfDoc = await PDFDocument.create();
+        const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const fontItalic = await pdfDoc.embedFont(StandardFonts.HelveticaOblique);
+
+        let page = pdfDoc.addPage([595, 842]);
+        let y = 842 - 60;
+        const margin = 60;
+        const pageWidth = 595 - 2 * margin;
+
+        page.drawText('Taller de Escritura · Aprende Jugando', {
+          x: margin, y, size: 10, font: fontItalic, color: rgb(0.5, 0.5, 0.5),
+        });
+        y -= 30;
+
+        const titulo = p.titulo || 'Sin título';
+        page.drawText(titulo, {
+          x: margin, y, size: 22, font: fontBold, color: rgb(0.3, 0, 0.5),
+        });
+        y -= 30;
+
+        page.drawText(`Por: ${nombreAlumna}`, {
+          x: margin, y, size: 11, font, color: rgb(0.3, 0.3, 0.3),
+        });
+        y -= 16;
+        const fecha = new Date(p.actualizada_en).toLocaleDateString('es-CL');
+        page.drawText(`Fecha: ${fecha}`, {
+          x: margin, y, size: 11, font, color: rgb(0.3, 0.3, 0.3),
+        });
+        y -= 30;
+
+        page.drawLine({
+          start: { x: margin, y }, end: { x: 595 - margin, y },
+          thickness: 1, color: rgb(0.9, 0.9, 0.9),
+        });
+        y -= 20;
+
+        const parrafos = p.contenido.split('\n');
+        const tamañoTexto = 12;
+        const lineHeight = 18;
+
+        for (const parrafo of parrafos) {
+          if (!parrafo.trim()) {
+            y -= lineHeight * 0.7;
+            continue;
+          }
+          const palabras = parrafo.split(/\s+/);
+          let linea = '';
+          for (const palabra of palabras) {
+            const prueba = linea ? `${linea} ${palabra}` : palabra;
+            const ancho = font.widthOfTextAtSize(prueba, tamañoTexto);
+            if (ancho > pageWidth) {
+              if (y < 60) {
+                page = pdfDoc.addPage([595, 842]);
+                y = 842 - 60;
+              }
+              page.drawText(linea, { x: margin, y, size: tamañoTexto, font, color: rgb(0.1, 0.1, 0.1) });
+              y -= lineHeight;
+              linea = palabra;
+            } else {
+              linea = prueba;
+            }
+          }
+          if (linea) {
+            if (y < 60) {
+              page = pdfDoc.addPage([595, 842]);
+              y = 842 - 60;
+            }
+            page.drawText(linea, { x: margin, y, size: tamañoTexto, font, color: rgb(0.1, 0.1, 0.1) });
+            y -= lineHeight;
+          }
+          y -= 6;
+        }
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const tituloLimpio = titulo.replace(/[^a-zA-Z0-9]/g, '_');
+        a.download = `cuento_${tituloLimpio}_${nombreAlumna.split(' ')[0]}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+        mostrarToast('PDF descargado ✅');
+      } catch (e) {
+        console.error(e);
+        mostrarToast('Error al generar PDF', 'error');
+      }
+    }
+
+    async function cargarListaCuentos() {
+      if (!listaCuentos) return;
+      listaCuentos.innerHTML = '<p class="vacio">Cargando cuentos...</p>';
+      try {
+        const res = await listarProducciones();
+        if (!res.ok || !res.producciones) {
+          listaCuentos.innerHTML = '<p class="vacio">No se pudo cargar la lista.</p>';
+          return;
+        }
+        if (res.producciones.length === 0) {
+          listaCuentos.innerHTML = '<p class="vacio">Aún no has escrito cuentos. ¡Empieza uno nuevo!</p>';
+          return;
+        }
+        listaCuentos.innerHTML = '';
+        res.producciones.forEach((p: Produccion) => {
+          const item = document.createElement('div');
+          item.className = 'cuento-item';
+          const estadoLabel = p.estado === 'terminado' ? '✅ Terminado' : '📝 Borrador';
+          const estadoClass = p.estado === 'terminado' ? 'terminado' : 'borrador';
+          const tituloSafe = (p.titulo || 'Sin título').replace(/"/g, '&quot;');
+          item.innerHTML = `
+            <div class="cuento-info">
+              <div class="cuento-titulo">${p.titulo || 'Sin título'}</div>
+              <div class="cuento-meta">
+                <span class="cuento-estado ${estadoClass}">${estadoLabel}</span>
+                <span class="cuento-fecha">${new Date(p.actualizada_en).toLocaleDateString('es-CL')}</span>
+              </div>
+            </div>
+            <div class="cuento-acciones">
+              <button class="btn-cuento btn-abrir" data-id="${p.id}">Abrir</button>
+              ${p.estado === 'terminado' ? `<button class="btn-cuento btn-pdf" data-id="${p.id}">📄 PDF</button>` : ''}
+              <button class="btn-cuento btn-eliminar" data-id="${p.id}" data-titulo="${tituloSafe}">🗑️</button>
+            </div>
+          `;
+          listaCuentos.appendChild(item);
+        });
+
+        listaCuentos.querySelectorAll('.btn-abrir').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = parseInt((btn as HTMLElement).dataset.id || '0', 10);
+            if (id) abrirCuento(id);
+          });
+        });
+        listaCuentos.querySelectorAll('.btn-pdf').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = parseInt((btn as HTMLElement).dataset.id || '0', 10);
+            if (id) exportarPDF(id);
+          });
+        });
+        listaCuentos.querySelectorAll('.btn-eliminar').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = parseInt((btn as HTMLElement).dataset.id || '0', 10);
+            const titulo = (btn as HTMLElement).dataset.titulo || 'Sin título';
+            if (id) eliminarCuento(id, titulo);
+          });
+        });
+      } catch {
+        listaCuentos.innerHTML = '<p class="vacio">Error al cargar.</p>';
+      }
+    }
+
+    function abrirDrawer() {
+      drawer.classList.remove('hidden');
+      cargarListaCuentos();
+    }
+
+    function cerrarDrawer() {
+      drawer.classList.add('hidden');
+    }
+
+    contenidoTextarea.addEventListener('input', actualizarContador);
+    btnEnviar.addEventListener('click', () => {
+      const msg = chatInput.value.trim();
+      if (msg) {
+        chatInput.value = '';
+        enviarAlChat(msg);
+      }
+    });
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        (btnEnviar as HTMLButtonElement).click();
+      }
+    });
+    btnSugerencia?.addEventListener('click', () => {
+      enviarAlChat('¿Qué opinas de lo que llevo escrito? ¿Qué puedo mejorar?');
+    });
+    btnGuardarBorrador.addEventListener('click', guardarComoBorrador);
+    btnTerminar.addEventListener('click', guardarYTerminar);
+    btnNuevo.addEventListener('click', nuevoCuento);
+    btnMisCuentos.addEventListener('click', abrirDrawer);
+    btnCerrarDrawer?.addEventListener('click', cerrarDrawer);
+    drawer.querySelector('.drawer-overlay')?.addEventListener('click', cerrarDrawer);
+
+    actualizarContador();
+    actualizarEstado();
+    agregarMensaje(
+      'assistant',
+      'Hola, soy la Profesora Pluma. Cuando tengas una idea para tu cuento, escríbela en el editor y luego pregúntame lo que quieras. Puedes empezar con "Había una vez..." o con lo que tú prefieras.'
+    );
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarTaller);
+  } else {
+    iniciarTaller();
+  }
+</script>
+
+<style is:global>
+  .taller-container {
+    font-family: 'Nunito', system-ui, sans-serif;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .taller-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .taller-header h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #1E293B;
+    margin: 0 0 0.25rem 0;
+  }
+  .taller-sub {
+    color: #64748B;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .taller-acciones-top {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .btn-top {
+    background: white;
+    border: 2px solid #FBCFE8;
+    color: #DB2777;
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .btn-top:hover {
+    background: #FDF2F8;
+    border-color: #F472B6;
+  }
+
+  .taller-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 1.25rem;
+  }
+  @media (max-width: 900px) {
+    .taller-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Editor */
+  .editor-col {
+    background: white;
+    border: 2px solid #FBCFE8;
+    border-radius: 20px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .label {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #6B21A8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.5rem;
+  }
+  .titulo-input {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    border: 2px solid #E9D5FF;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1E293B;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .titulo-input:focus {
+    outline: none;
+    border-color: #A855F7;
+  }
+  .contenido-textarea {
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid #E9D5FF;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #1E293B;
+    font-family: inherit;
+    min-height: 320px;
+    resize: vertical;
+    transition: border-color 0.2s;
+  }
+  .contenido-textarea:focus {
+    outline: none;
+    border-color: #A855F7;
+  }
+  .editor-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: #94A3B8;
+    font-weight: 600;
+    margin-top: 0.25rem;
+  }
+  .editor-acciones {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .btn-borrador,
+  .btn-terminar {
+    flex: 1;
+    padding: 0.75rem;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .btn-borrador {
+    background: #F3F4F6;
+    color: #4B5563;
+  }
+  .btn-borrador:hover {
+    background: #E5E7EB;
+  }
+  .btn-terminar {
+    background: #8B5CF6;
+    color: white;
+    box-shadow: 0 4px 10px rgba(139, 92, 246, 0.25);
+  }
+  .btn-terminar:hover {
+    background: #7C3AED;
+  }
+
+  /* Chat */
+  .chat-col {
+    background: white;
+    border: 2px solid #FBCFE8;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: 600px;
+  }
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: #FAF5FF;
+    border-bottom: 1px solid #E9D5FF;
+  }
+  .chat-avatar {
+    font-size: 1.8rem;
+  }
+  .chat-nombre {
+    font-weight: 800;
+    color: #4C1D95;
+    font-size: 0.95rem;
+  }
+  .chat-rol {
+    font-size: 0.75rem;
+    color: #94A3B8;
+    font-weight: 600;
+  }
+  .chat-mensajes {
+    flex: 1;
+    padding: 1rem 1.25rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background: #FDFCFF;
+    min-height: 200px;
+    max-height: 380px;
+  }
+  .chat-msg {
+    display: flex;
+  }
+  .chat-msg-user {
+    justify-content: flex-end;
+  }
+  .chat-msg-assistant {
+    justify-content: flex-start;
+  }
+  .chat-burbuja {
+    padding: 0.75rem 1rem;
+    border-radius: 16px;
+    max-width: 85%;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .chat-msg-user .chat-burbuja {
+    background: #FCE7F3;
+    color: #831843;
+    border-bottom-right-radius: 4px;
+    font-weight: 600;
+  }
+  .chat-msg-assistant .chat-burbuja {
+    background: #F3F4F6;
+    color: #1E293B;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-loading {
+    opacity: 0.7;
+    font-style: italic;
+  }
+  .chat-loading .chat-burbuja {
+    background: #F3F4F6;
+    color: #64748B;
+  }
+  .chat-input-area {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid #E9D5FF;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .chat-input {
+    border: 2px solid #E9D5FF;
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+    font-family: inherit;
+    resize: none;
+    color: #1E293B;
+  }
+  .chat-input:focus {
+    outline: none;
+    border-color: #A855F7;
+  }
+  .chat-botones {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .btn-sugerencia {
+    background: transparent;
+    border: 2px solid #FBCFE8;
+    color: #DB2777;
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-family: inherit;
+  }
+  .btn-sugerencia:hover {
+    background: #FDF2F8;
+  }
+  .btn-enviar {
+    background: #8B5CF6;
+    color: white;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+  }
+  .btn-enviar:hover {
+    background: #7C3AED;
+  }
+  .btn-enviar:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Drawer */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+  }
+  .drawer.hidden {
+    display: none;
+  }
+  .drawer-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+  }
+  .drawer-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    padding: 1.5rem;
+    overflow-y: auto;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+  }
+  .drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .drawer-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #1E293B;
+  }
+  .btn-cerrar {
+    background: #F3F4F6;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: #4B5563;
+  }
+  .btn-cerrar:hover {
+    background: #E5E7EB;
+  }
+  .lista-cuentos {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .lista-cuentos .vacio {
+    color: #94A3B8;
+    text-align: center;
+    padding: 2rem 0;
+    font-style: italic;
+  }
+  .cuento-item {
+    background: #FAF5FF;
+    border: 1px solid #E9D5FF;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .cuento-titulo {
+    font-weight: 800;
+    color: #1E293B;
+    font-size: 0.95rem;
+  }
+  .cuento-meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+  .cuento-estado {
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  .cuento-estado.borrador {
+    background: #FEF3C7;
+    color: #92400E;
+  }
+  .cuento-estado.terminado {
+    background: #D1FAE5;
+    color: #065F46;
+  }
+  .cuento-fecha {
+    color: #94A3B8;
+    font-weight: 600;
+  }
+  .cuento-acciones {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .btn-cuento {
+    border: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-abrir {
+    background: #8B5CF6;
+    color: white;
+  }
+  .btn-abrir:hover {
+    background: #7C3AED;
+  }
+  .btn-pdf {
+    background: #10B981;
+    color: white;
+  }
+  .btn-pdf:hover {
+    background: #059669;
+  }
+  .btn-eliminar {
+    background: #FEE2E2;
+    color: #991B1B;
+  }
+  .btn-eliminar:hover {
+    background: #FECACA;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.8rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    z-index: 2000;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+  .toast.hidden {
+    display: none;
+  }
+  .toast.ok {
+    background: #D1FAE5;
+    color: #065F46;
+    border: 1px solid #10B981;
+  }
+  .toast.error {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #EF4444;
+  }
+</style>

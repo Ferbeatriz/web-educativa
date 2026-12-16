@@ -115,5 +115,19 @@
       "activa": true
     }
 
+  ],
+
+  "cursos_especiales": [
+    {
+      "id": "taller-escritura",
+      "titulo": "Taller de Escritura",
+      "subtitulo": "Escribe cuentos con la Profesora Pluma",
+      "descripcion": "Un taller guiado para crear tu propio cuento, con un asistente que te da ideas y te ayuda a mejorar.",
+      "emoji": "✍️",
+      "orden": 1,
+      "activo": true
+    }
   ]
+
+
 }

@@ -51,7 +51,26 @@ Por favor, lee esos archivos primero y luego continuamos."
 **Pendientes para la próxima sesión:**
 - Implementar el Modo Tutorial (lecciones guiadas de jaque mate y enroque).
 - Probar con la alumna piloto.
+## 📋 Resumen de la sesión del 2026-12-14
 
+**Objetivo de la sesión:** Finalizar el módulo de Ajedrez con estética mejorada y modo tutorial.
+
+**Lo que se logró:**
+- Rediseño estético "Edición Tesoro" (madera + mármol + dorado).
+- Piezas Unicode con sombra difuminada (sin bordes duros) y tamaño `2.625rem`.
+- Implementación del Modo Tutorial con 3 lecciones interactivas.
+- Resaltado de movimientos válidos con botón de activar/desactivar.
+- Ajuste de contraste de las piezas blancas (text-shadow difuminado).
+
+**Decisiones tomadas:**
+- Se abandonaron los SVG para las piezas (Astro los rompía en algunos casos) y se volvió a los caracteres Unicode con estilos inline.
+- Se eliminaron los bordes `-webkit-text-stroke` de las piezas para un aspecto más limpio.
+- El tablero ahora usa gradientes radiales para simular mármol y madera.
+
+**Pendientes para la próxima sesión:**
+- Implementar motor de ajedrez real (Minimax) para el nivel difícil.
+- Agregar skins intercambiables.
+- Probar el módulo completo con la alumna piloto.
 
 ## 📋 Resumen de la sesión del 2026-12-04
 

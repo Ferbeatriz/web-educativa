@@ -443,7 +443,20 @@ web-educativa/
 - Avanzar con la Semana 6 del Mes 2 (Página pública).
 
 
+## ✅ Actualización 2026-12-14 (Ajedrez: Versión Final)
 
+**Lo que se logró:**
+- **Estética "Edición Tesoro":** Tablero con marco de madera (palo de rosa) y borde dorado. Casillas con efecto mármol (blanco perla vs. verde malaquita).
+- **Piezas metálicas:** Blancas con relleno blanco y sombra difuminada para contraste; negras en marrón oscuro con sombra. Tamaño `2.625rem` (25% más pequeñas que la versión anterior) y sin bordes duros (`-webkit-text-stroke`).
+- **Modo Tutorial:** 3 lecciones guiadas (Mate de la última fila, El Enroque, Ataque a la Dama) con FEN específicos y validación de la solución.
+- **Resaltado de movimientos:** Al seleccionar una pieza, se iluminan las casillas válidas (dorado para movimientos, rojo para capturas).
+- **Botón de activar/desactivar resaltado:** Para que las niñas avanzadas jueguen sin pistas.
+- **Historial en lenguaje natural:** "Peón a e4" en lugar de notación algebraica.
+
+**Pendientes para la próxima sesión:**
+- Evaluar el color de las piezas blancas con la alumna piloto (si se distinguen bien en el tablero de mármol).
+- Implementar el motor real de ajedrez (Minimax) para el nivel "Dragón de Fuego".
+- Agregar los skins intercambiables (Bosque, Brujas, Navidad, Fútbol, Espacio).
 ## ✅ Actualización 2026-12-04 (Simulador de División Híbrido)
 
 **Lo que se logró:**

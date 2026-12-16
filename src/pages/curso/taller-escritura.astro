@@ -1,0 +1,16 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TallerEscritura from '../../components/taller/TallerEscritura.astro';
+---
+<Layout title="Taller de Escritura · Aprende Jugando">
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <nav class="text-sm font-bold mb-6 flex items-center gap-2 flex-wrap">
+      <a href="/" class="text-brand-600 hover:underline">Inicio</a>
+      <span class="text-gray-300">›</span>
+      <a href="/materia/lenguaje" class="text-brand-600 hover:underline">Lenguaje</a>
+      <span class="text-gray-300">›</span>
+      <span class="text-gray-500">Taller de Escritura</span>
+    </nav>
+    <TallerEscritura />
+  </main>
+</Layout>

@@ -38,6 +38,16 @@ import {
 } from './routes/admin-clases';
 
 import {
+  handleTallerChat,
+  handleGuardarProduccion,
+  handleListarProducciones,
+  handleObtenerProduccion,
+  handleActualizarProduccion,
+  handleEliminarProduccion,
+} from './routes/taller';
+
+
+import {
   handleListarAlumnas,
   handleCrearAlumna,
   handleResetearPassword,
@@ -268,6 +278,30 @@ export default {
       if (matchClase && method === 'PATCH') {
         return await handleActualizarClase(request, env, matchClase[1]);
       }
+
+
+// ---------- Taller de Escritura ----------
+if (path === '/api/taller/chat' && method === 'POST') {
+  return await handleTallerChat(request, env);
+}
+if (path === '/api/taller/producciones' && method === 'POST') {
+  return await handleGuardarProduccion(request, env);
+}
+if (path === '/api/taller/producciones' && method === 'GET') {
+  return await handleListarProducciones(request, env);
+}
+if (path.startsWith('/api/taller/producciones/') && method === 'GET') {
+  const id = path.split('/').pop() || '';
+  return await handleObtenerProduccion(request, env, id);
+}
+if (path.startsWith('/api/taller/producciones/') && method === 'PATCH') {
+  const id = path.split('/').pop() || '';
+  return await handleActualizarProduccion(request, env, id);
+}
+if (path.startsWith('/api/taller/producciones/') && method === 'DELETE') {
+  const id = path.split('/').pop() || '';
+  return await handleEliminarProduccion(request, env, id);
+}
 
       // ---------- Admin: alumnas ----------
       if (path === '/api/admin/alumnas' && method === 'GET') {
