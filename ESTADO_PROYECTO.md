@@ -454,6 +454,32 @@ web-educativa/
 - Otros géneros: poema, cómic, mininovela.
 - Persistir el chat en D1 (opcional).
 - Probar con la alumna piloto.
+
+
+## ✅ Actualización 2026-12-17 (Ajedrez: motor minimax + modo 2 jugadores)
+
+**Lo que se logró:**
+- **Motor de ajedrez con IA real:** nuevo archivo `src/lib/chess-ai.ts` con búsqueda **negamax + poda alfa-beta**, evaluación de material + tablas de posición (PST) y ordenamiento de movimientos por capturas.
+- **Niveles actualizados:**
+  - 🦉 Búho Sabio: movimiento aleatorio (fácil).
+  - 🦊 Zorro Astuto: búsqueda a profundidad 2.
+  - 🐉 Dragón de Fuego: búsqueda a profundidad 3.
+- **Modo 2 jugadores para tablet:** selector "👤 1 jugador / 👥 2 jugadores" en práctica. En 2 jugadores la IA se desactiva, ambos colores se mueven tocando el tablero y hay aviso de turno ("Turno de las blancas/negras"). Al entrar al tutorial vuelve automáticamente a 1 jugador.
+- **Optimización táctil:** `touch-action: manipulation`, `user-select: none`, `-webkit-tap-highlight-color: transparent` en casillas y tablero.
+- **Tablero más grande en tablet (≥768px):** casillas de 68px (antes 60px), coordenadas adaptadas.
+
+**Decisiones:**
+- El motor corre en el cliente (frontend), sin costo de cómputo en el Worker.
+- Profundidad 2/3 elegida para respuesta rápida en tablet sin sacrificar calidad; si se requiere más fuerza en "Dragón de Fuego", subir a 4 en sesión futura (evaluando latencia).
+- El modo 2 jugadores oculta el selector de niveles (no aplica).
+
+**Pendientes:**
+- Evaluar rendimiento del motor en tablet real con la alumna piloto (si se nota lento, bajar profundidad o activar poda más agresiva).
+- Skins intercambiables (Bosque, Brujas, Navidad, Fútbol, Espacio) — siguen pendientes.
+- Sección "Mis cuentos" en `/mi-portafolio`.
+- Semana 6 del Mes 2 (página pública).
+
+
 ## ✅ Actualización 2026-12-10 (Ajedrez: Resaltado de Movimientos)
 
 **Lo que se logró:**

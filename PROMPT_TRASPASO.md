@@ -36,6 +36,20 @@ Por favor, lee esos archivos primero y luego continuamos."
 2. **Resumen de sesión:** Al cerrar una sesión (por cambio de tema, por fin de jornada, o por alerta de memoria), la IA debe generar un **resumen sucinto** de todo lo relevante realizado, para que la IA que retome el trabajo entienda el contexto sin necesidad de releer todo el chat.
 
 
+## 📋 Resumen de la sesión del 2026-12-17
+
+**Objetivo:** Escalar el ajedrez con motor de IA real y modo 2 jugadores.
+
+**Lo que se logró:**
+- `src/lib/chess-ai.ts` (negamax + alfa-beta + PST + ordenamiento de movimientos).
+- 3 niveles funcionales (aleatorio / depth 2 / depth 3).
+- Modo 2 jugadores en tablet, con avisos de turno y sin IA.
+- Ajustes táctiles y tablero grande en ≥768px.
+
+**Pendientes:** rendimiento en tablet real, skins, portafolio de cuentos, página pública.
+
+
+
 ## 📋 Resumen de la sesión del 2026-12-16
 
 **Objetivo:** Implementar el Taller de Escritura Creativa (curso especial de Lenguaje).

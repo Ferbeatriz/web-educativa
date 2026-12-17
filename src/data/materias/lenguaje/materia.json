@@ -126,7 +126,20 @@
       "emoji": "✍️",
       "orden": 1,
       "activo": true
+    },
+
+
+    {
+      "id": "taller-comic",
+      "titulo": "Taller de Cómic",
+      "subtitulo": "Crea tu propia historieta con viñetas y bocadillos",
+      "descripcion": "Un taller para armar tu cómic: portada, 4 viñetas, bocadillos y emojis o imágenes.",
+      "emoji": "💥",
+      "orden": 2,
+      "activo": true
     }
+
+
   ]
 
 

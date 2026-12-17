@@ -1,0 +1,527 @@
+---
+// src/components/taller/TallerComic.astro
+---
+<div class="comic-container" id="comic-app">
+  <div class="comic-header">
+    <div>
+      <h1>💥 Taller de Cómic</h1>
+      <p class="comic-sub">Crea tu cómic: portada + 4 viñetas, con emoji o imagen.</p>
+    </div>
+    <div class="comic-acciones-top">
+      <button id="btn-nuevo" class="btn-top">✨ Nuevo cómic</button>
+      <button id="btn-mis-comics" class="btn-top">📚 Mis cómics</button>
+    </div>
+  </div>
+
+  <div class="comic-grid">
+    <!-- EDITOR -->
+    <div class="editor-col">
+      <label class="label">Título</label>
+      <input id="titulo" type="text" maxlength="40" class="titulo-input" />
+
+      <label class="label">Autor(a)</label>
+      <input id="autor" type="text" maxlength="30" class="titulo-input" />
+
+      <div id="paneles-editor" class="paneles-editor"></div>
+
+      <div class="editor-acciones">
+        <button id="btn-guardar-borrador" class="btn-borrador">💾 Guardar borrador</button>
+        <button id="btn-terminar" class="btn-terminar">✅ Guardar y terminar</button>
+      </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div id="preview" class="preview"></div>
+  </div>
+
+  <!-- DRAWER -->
+  <div id="drawer-comics" class="drawer hidden">
+    <div class="drawer-overlay"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3>📚 Mis cómics</h3>
+        <button id="btn-cerrar-drawer" class="btn-cerrar">✕</button>
+      </div>
+      <div id="lista-comics" class="lista-cuentos"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script>
+  import {
+    guardarProduccion,
+    listarProducciones,
+    obtenerProduccion,
+    actualizarProduccion,
+    eliminarProduccion,
+    type Produccion,
+  } from '../../lib/taller-api';
+  import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+  import { getAlumna, isLoggedIn } from '../../lib/auth';
+
+  // Estado
+  let paneles: Array<{ emoji: string; texto: string; imagen?: string }> = [];
+  let produccionActualId: number | null = null;
+
+  const EMOJIS = ["🌳","🦊","🌲","✨","🌧️","⛰️","🌻","🐿️","🦉","🐇","🌙","⭐","📚","🚀","🏰","🐉"];
+
+  function iniciarComic() {
+    if (!isLoggedIn()) {
+      window.location.href = '/login';
+      return;
+    }
+
+    const tituloInput = document.getElementById('titulo') as HTMLInputElement;
+    const autorInput = document.getElementById('autor') as HTMLInputElement;
+    const panelesEditor = document.getElementById('paneles-editor');
+    const preview = document.getElementById('preview');
+    const btnGuardar = document.getElementById('btn-guardar-borrador');
+    const btnTerminar = document.getElementById('btn-terminar');
+    const btnNuevo = document.getElementById('btn-nuevo');
+    const btnMisComics = document.getElementById('btn-mis-comics');
+    const btnCerrarDrawer = document.getElementById('btn-cerrar-drawer');
+    const drawer = document.getElementById('drawer-comics');
+    const listaComics = document.getElementById('lista-comics');
+    const toast = document.getElementById('toast');
+
+    if (!tituloInput || !autorInput || !panelesEditor || !preview || !btnGuardar || !btnTerminar || !btnNuevo || !btnMisComics || !drawer || !listaComics) return;
+
+    // Estado inicial
+    paneles = [
+      { emoji: "🌳", texto: "¡Hola! ¿Quién eres?" },
+      { emoji: "🦊", texto: "Soy el zorro del bosque." },
+      { emoji: "🌲", texto: "¿Quieres jugar conmigo?" },
+      { emoji: "✨", texto: "¡Claro que sí!" },
+    ];
+    tituloInput.value = 'El zorro del bosque';
+    const alumna = getAlumna();
+    autorInput.value = alumna?.nombre?.split(' ')[0] || 'Anónimo';
+
+    function mostrarToast(msg: string, tipo: 'ok' | 'error' = 'ok') {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.className = `toast ${tipo}`;
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function renderEditor() {
+      if (!panelesEditor) return;
+      panelesEditor.innerHTML = '';
+      paneles.forEach((p, i) => {
+        const box = document.createElement('div');
+        box.className = 'panel-editor-box';
+        box.innerHTML = `
+          <div class="panel-editor-label">Viñeta ${i + 1}</div>
+          <div class="panel-editor-fila">
+            <span class="panel-emoji-grande">${p.emoji}</span>
+            <select data-emoji="${i}" class="panel-select">
+              ${EMOJIS.map(e => `<option value="${e}" ${e === p.emoji ? 'selected' : ''}>${e}</option>`).join('')}
+            </select>
+          </div>
+          <textarea data-texto="${i}" rows="2" maxlength="120" class="panel-textarea">${p.texto}</textarea>
+          <div class="panel-img-fila">
+            <input type="file" data-img="${i}" accept="image/*" class="panel-file" />
+            ${p.imagen ? `<button data-quitar-img="${i}" class="btn-quitar-img">Quitar imagen</button>` : ''}
+          </div>
+        `;
+        panelesEditor.appendChild(box);
+      });
+
+      panelesEditor.querySelectorAll('[data-emoji]').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const idx = parseInt((e.target as HTMLSelectElement).dataset.emoji || '0', 10);
+          paneles[idx].emoji = (e.target as HTMLSelectElement).value;
+          const cont = (e.target as HTMLSelectElement).previousElementSibling as HTMLElement;
+          if (cont) cont.textContent = paneles[idx].emoji;
+          renderPreview();
+        });
+      });
+
+      panelesEditor.querySelectorAll('[data-texto]').forEach((tx) => {
+        tx.addEventListener('input', (e) => {
+          const idx = parseInt((e.target as HTMLTextAreaElement).dataset.texto || '0', 10);
+          paneles[idx].texto = (e.target as HTMLTextAreaElement).value;
+          renderPreview();
+        });
+      });
+
+      panelesEditor.querySelectorAll('[data-img]').forEach((inp) => {
+        inp.addEventListener('change', async (e) => {
+          const idx = parseInt((e.target as HTMLInputElement).dataset.img || '0', 10);
+          const file = (e.target as HTMLInputElement).files?.[0];
+          if (!file) return;
+          const dataUrl = await fileToResizedDataUrl(file, 600);
+          paneles[idx].imagen = dataUrl;
+          renderEditor();
+          renderPreview();
+        });
+      });
+
+      panelesEditor.querySelectorAll('[data-quitar-img]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt((btn as HTMLElement).dataset.quitarImg || '0', 10);
+          paneles[idx].imagen = undefined;
+          renderEditor();
+          renderPreview();
+        });
+      });
+    }
+
+    function fileToResizedDataUrl(file: File, maxSize: number): Promise<string> {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const w = Math.round(img.width * scale);
+            const h = Math.round(img.height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return reject(new Error('No canvas ctx'));
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = reject;
+          img.src = reader.result as string;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPreview() {
+      if (!preview) return;
+      const titulo = tituloInput.value.trim() || 'Sin título';
+      const autor = autorInput.value.trim() || 'Anónimo';
+
+      preview.innerHTML = `
+        <div class="portada-comic">
+          <svg viewBox="0 0 400 200" class="portada-rayos">
+            <g fill="#FFFFFF" transform="translate(200,100)">
+              ${Array.from({ length: 24 }).map((_, i) => {
+                const a = (i * 360) / 24;
+                const rad = (a * Math.PI) / 180;
+                const x1 = Math.cos(rad) * 20;
+                const y1 = Math.sin(rad) * 20;
+                const x2 = Math.cos(rad) * 240;
+                const y2 = Math.sin(rad) * 240;
+                return `<polygon points="${x1},${y1} ${x2 - 8},${y2} ${x2 + 8},${y2}" />`;
+              }).join('')}
+            </g>
+          </svg>
+          <div class="portada-contenido">
+            <div class="portada-kicker">CÓMIC</div>
+            <div class="portada-titulo">${escapeHtml(titulo)}</div>
+            <div class="portada-autor">por ${escapeHtml(autor)}</div>
+          </div>
+          <div class="portada-pow">¡POW!</div>
+        </div>
+
+        <div class="paneles-grid">
+          ${paneles.map(p => `
+            <div class="panel-preview">
+              ${p.imagen
+                ? `<img src="${p.imagen}" alt="imagen viñeta" class="panel-preview-img" />`
+                : `<div class="panel-preview-emoji">${p.emoji}</div>`}
+              <div class="panel-preview-bubble">${escapeHtml(p.texto || '...')}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function escapeHtml(t: string): string {
+      return t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+    }
+
+    function serializarComic() {
+      return JSON.stringify({
+        plantilla: 'portada_1',
+        titulo: tituloInput.value.trim(),
+        autor: autorInput.value.trim(),
+        paneles: paneles.map(p => ({ emoji: p.emoji, texto: p.texto, imagen: p.imagen || null })),
+      });
+    }
+
+    function deserializarComic(json: string) {
+      try {
+        const obj = JSON.parse(json);
+        tituloInput.value = obj.titulo || '';
+        autorInput.value = obj.autor || '';
+        paneles = (obj.paneles || []).map((p: any) => ({ emoji: p.emoji || '✨', texto: p.texto || '', imagen: p.imagen || undefined }));
+        if (paneles.length === 0) {
+          paneles = [{ emoji: '✨', texto: '' }, { emoji: '✨', texto: '' }, { emoji: '✨', texto: '' }, { emoji: '✨', texto: '' }];
+        }
+        renderEditor();
+        renderPreview();
+      } catch {
+        mostrarToast('No se pudo cargar el cómic (JSON inválido)', 'error');
+      }
+    }
+
+    async function guardar(estado: 'borrador' | 'terminado') {
+      const contenido = serializarComic();
+      const titulo = tituloInput.value.trim() || 'Sin título';
+      if (!titulo) { mostrarToast('Escribe un título', 'error'); return; }
+      try {
+        if (produccionActualId) {
+          const res = await actualizarProduccion(produccionActualId, { titulo, contenido, estado });
+          mostrarToast(res.ok ? (estado === 'terminado' ? '¡Cómic terminado! 🎉' : 'Borrador actualizado ✅') : `Error: ${res.error}`, res.ok ? 'ok' : 'error');
+        } else {
+          const res = await guardarProduccion({ genero: 'comic', titulo, contenido, estado });
+          if (res.ok && res.id) {
+            produccionActualId = res.id;
+            mostrarToast(estado === 'terminado' ? '¡Cómic terminado! 🎉' : 'Borrador guardado ✅');
+          } else {
+            mostrarToast(`Error: ${res.error}`, 'error');
+          }
+        }
+      } catch {
+        mostrarToast('Error de conexión', 'error');
+      }
+    }
+
+    function nuevoComic() {
+      if (confirm('¿Empezar un cómic nuevo? Si tienes cambios sin guardar, se perderán.')) {
+        tituloInput.value = 'Sin título';
+        autorInput.value = getAlumna()?.nombre?.split(' ')[0] || 'Anónimo';
+        paneles = [
+          { emoji: '🌳', texto: '¡Hola! ¿Quién eres?' },
+          { emoji: '🦊', texto: 'Soy el zorro del bosque.' },
+          { emoji: '🌲', texto: '¿Quieres jugar conmigo?' },
+          { emoji: '✨', texto: '¡Claro que sí!' },
+        ];
+        produccionActualId = null;
+        renderEditor();
+        renderPreview();
+        mostrarToast('Nuevo cómic iniciado ✨');
+      }
+    }
+
+    async function abrirComic(id: number) {
+      try {
+        const res = await obtenerProduccion(id);
+        if (res.ok && res.produccion) {
+          produccionActualId = res.produccion.id;
+          deserializarComic(res.produccion.contenido);
+          cerrarDrawer();
+          mostrarToast(`Cómic "${res.produccion.titulo}" cargado`);
+        }
+      } catch {
+        mostrarToast('Error al cargar cómic', 'error');
+      }
+    }
+
+    async function eliminarComic(id: number, titulo: string) {
+      if (!confirm(`¿Eliminar "${titulo}"? No se puede deshacer.`)) return;
+      const res = await eliminarProduccion(id);
+      if (res.ok) {
+        if (produccionActualId === id) produccionActualId = null;
+        await cargarListaComics();
+        mostrarToast('Cómic eliminado');
+      } else {
+        mostrarToast(`Error: ${res.error}`, 'error');
+      }
+    }
+
+    async function exportarPDF(id: number) {
+      try {
+        const res = await obtenerProduccion(id);
+        if (!res.ok || !res.produccion) return;
+        const obj = JSON.parse(res.produccion.contenido);
+
+        const pdfDoc = await PDFDocument.create();
+        const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+        const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+        const page = pdfDoc.addPage([595, 842]);
+        const margin = 50;
+        let y = 842 - 60;
+
+        page.drawText('Taller de Cómic · Aprende Jugando', { x: margin, y, size: 10, font, color: rgb(0.5, 0.5, 0.5) });
+        y -= 26;
+        page.drawText(obj.titulo || 'Sin título', { x: margin, y, size: 20, font: fontBold, color: rgb(0.3, 0, 0.5) });
+        y -= 22;
+        page.drawText(`por ${obj.autor || 'Anónimo'}`, { x: margin, y, size: 11, font, color: rgb(0.3, 0.3, 0.3) });
+        y -= 30;
+
+        page.drawLine({ start: { x: margin, y }, end: { x: 595 - margin, y }, thickness: 1, color: rgb(0.9, 0.9, 0.9) });
+        y -= 20;
+
+        // Dibujar 4 viñetas (rectángulos con emoji y texto)
+        const colW = (595 - 2 * margin - 16) / 2;
+        const rowH = 180;
+        const panelPositions = [
+          { x: margin, y: y - rowH },
+          { x: margin + colW + 16, y: y - rowH },
+          { x: margin, y: y - 2 * rowH - 16 },
+          { x: margin + colW + 16, y: y - 2 * rowH - 16 },
+        ];
+
+        obj.paneles.forEach((p: any, i: number) => {
+          if (i >= 4) return;
+          const pos = panelPositions[i];
+          page.drawRectangle({ x: pos.x, y: pos.y, width: colW, height: rowH, borderColor: rgb(0.3, 0.1, 0.6), borderWidth: 2, color: rgb(0.95, 0.92, 1) });
+          page.drawText(p.emoji || '', { x: pos.x + colW / 2 - 20, y: pos.y + rowH - 40, size: 36, font, color: rgb(0, 0, 0) });
+          page.drawText(p.texto || '', { x: pos.x + 10, y: pos.y + 20, size: 10, font, color: rgb(0, 0, 0), maxWidth: colW - 20 });
+        });
+
+        const bytes = await pdfDoc.save();
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `comic_${(obj.titulo || 'sin-titulo').replace(/[^a-zA-Z0-9]/g, '_')}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+        mostrarToast('PDF descargado ✅');
+      } catch (e) {
+        console.error(e);
+        mostrarToast('Error al generar PDF', 'error');
+      }
+    }
+
+    async function cargarListaComics() {
+      if (!listaComics) return;
+      listaComics.innerHTML = '<p class="vacio">Cargando...</p>';
+      const res = await listarProducciones();
+      if (!res.ok || !res.producciones) {
+        listaComics.innerHTML = '<p class="vacio">No se pudo cargar.</p>';
+        return;
+      }
+      const comics = res.producciones.filter((p: Produccion) => p.genero === 'comic');
+      if (comics.length === 0) {
+        listaComics.innerHTML = '<p class="vacio">Aún no has creado cómics.</p>';
+        return;
+      }
+      listaComics.innerHTML = '';
+      comics.forEach((p) => {
+        const item = document.createElement('div');
+        item.className = 'cuento-item';
+        const estadoLabel = p.estado === 'terminado' ? '✅ Terminado' : '📝 Borrador';
+        item.innerHTML = `
+          <div class="cuento-info">
+            <div class="cuento-titulo">${p.titulo || 'Sin título'}</div>
+            <div class="cuento-meta">
+              <span class="cuento-estado ${p.estado}">${estadoLabel}</span>
+              <span class="cuento-fecha">${new Date(p.actualizada_en).toLocaleDateString('es-CL')}</span>
+            </div>
+          </div>
+          <div class="cuento-acciones">
+            <button class="btn-cuento btn-abrir" data-id="${p.id}">Abrir</button>
+            ${p.estado === 'terminado' ? `<button class="btn-cuento btn-pdf" data-id="${p.id}">📄 PDF</button>` : ''}
+            <button class="btn-cuento btn-eliminar" data-id="${p.id}" data-titulo="${p.titulo || ''}">🗑️</button>
+          </div>
+        `;
+        listaComics.appendChild(item);
+      });
+      listaComics.querySelectorAll('.btn-abrir').forEach((b) => b.addEventListener('click', () => abrirComic(parseInt((b as HTMLElement).dataset.id || '0', 10))));
+      listaComics.querySelectorAll('.btn-pdf').forEach((b) => b.addEventListener('click', () => exportarPDF(parseInt((b as HTMLElement).dataset.id || '0', 10))));
+      listaComics.querySelectorAll('.btn-eliminar').forEach((b) => b.addEventListener('click', () => eliminarComic(parseInt((b as HTMLElement).dataset.id || '0', 10), (b as HTMLElement).dataset.titulo || 'Sin título')));
+    }
+
+    function abrirDrawer() { drawer?.classList.remove('hidden'); cargarListaComics(); }
+    function cerrarDrawer() { drawer?.classList.add('hidden'); }
+
+    btnGuardar.addEventListener('click', () => guardar('borrador'));
+    btnTerminar.addEventListener('click', () => guardar('terminado'));
+    btnNuevo.addEventListener('click', nuevoComic);
+    btnMisComics.addEventListener('click', abrirDrawer);
+    btnCerrarDrawer?.addEventListener('click', cerrarDrawer);
+    drawer.querySelector('.drawer-overlay')?.addEventListener('click', cerrarDrawer);
+
+    // Listeners de titulo y autor
+    tituloInput.addEventListener('input', renderPreview);
+    autorInput.addEventListener('input', renderPreview);
+
+    // Inicializar
+    renderEditor();
+    renderPreview();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarComic);
+  else iniciarComic();
+</script>
+
+<style is:global>
+  .comic-container { max-width: 1100px; margin: 0 auto; font-family: 'Nunito', system-ui, sans-serif; }
+  .comic-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+  .comic-header h1 { font-family: 'Bangers', cursive; font-size: 2.2rem; color: #4C1D95; margin: 0 0 0.25rem 0; letter-spacing: 1px; }
+  .comic-sub { color: #64748B; margin: 0; font-size: 0.95rem; }
+  .comic-acciones-top { display: flex; gap: 0.5rem; }
+  .btn-top { background: white; border: 2px solid #FBCFE8; color: #DB2777; padding: 0.5rem 1rem; border-radius: 10px; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.85rem; }
+  .btn-top:hover { background: #FDF2F8; border-color: #F472B6; }
+
+  .comic-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.25rem; }
+  @media (max-width: 900px) { .comic-grid { grid-template-columns: 1fr; } }
+
+  .editor-col { background: white; border: 2px solid #FBCFE8; border-radius: 20px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .label { font-size: 0.85rem; font-weight: 800; color: #6B21A8; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.5rem; }
+  .titulo-input { padding: 0.75rem 1rem; border-radius: 12px; border: 2px solid #E9D5FF; font-size: 1.05rem; font-weight: 700; color: #1E293B; font-family: inherit; }
+  .titulo-input:focus { outline: none; border-color: #A855F7; }
+
+  .paneles-editor { display: flex; flex-direction: column; gap: 0.75rem; }
+  .panel-editor-box { border: 1px solid #E9D5FF; border-radius: 12px; padding: 0.75rem; background: #FAF5FF; display: flex; flex-direction: column; gap: 0.5rem; }
+  .panel-editor-label { font-size: 0.75rem; font-weight: 800; color: #7E22CE; text-transform: uppercase; }
+  .panel-editor-fila { display: flex; gap: 0.5rem; align-items: center; }
+  .panel-emoji-grande { font-size: 1.5rem; }
+  .panel-select { flex: 1; padding: 0.4rem; border: 2px solid #E9D5FF; border-radius: 8px; font-family: inherit; }
+  .panel-textarea { padding: 0.5rem; border: 2px solid #E9D5FF; border-radius: 8px; font-family: inherit; resize: vertical; }
+  .panel-img-fila { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+  .panel-file { font-size: 0.8rem; }
+  .btn-quitar-img { background: #FEE2E2; color: #991B1B; border: none; padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+
+  .editor-acciones { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+  .btn-borrador, .btn-terminar { flex: 1; padding: 0.75rem; border-radius: 10px; font-weight: 800; cursor: pointer; border: none; font-family: inherit; font-size: 0.9rem; }
+  .btn-borrador { background: #F3F4F6; color: #4B5563; }
+  .btn-borrador:hover { background: #E5E7EB; }
+  .btn-terminar { background: #8B5CF6; color: white; box-shadow: 0 4px 10px rgba(139, 92, 246, 0.25); }
+  .btn-terminar:hover { background: #7C3AED; }
+
+  /* PREVIEW */
+  .preview { display: flex; flex-direction: column; gap: 1rem; }
+  .portada-comic { position: relative; border-radius: 20px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #FDE047 0%, #F97316 35%, #DC2626 70%, #7C2D12 100%); padding: 1.5rem; min-height: 170px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+  .portada-rayos { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.35; pointer-events: none; }
+  .portada-contenido { position: relative; z-index: 2; }
+  .portada-kicker { font-family: 'Bangers', cursive; font-size: 0.9rem; color: #FFF; letter-spacing: 2px; text-shadow: 2px 2px 0 #7C2D12; }
+  .portada-titulo { font-family: 'Bangers', cursive; font-size: 2rem; color: #FFF; text-shadow: 3px 3px 0 #7C2D12, -1px -1px 0 #7C2D12; line-height: 1; }
+  .portada-autor { font-size: 0.85rem; color: #FFF; font-weight: 800; margin-top: 0.4rem; text-shadow: 1px 1px 0 #7C2D12; }
+  .portada-pow { position: absolute; top: 10px; right: 10px; font-family: 'Bangers', cursive; font-size: 1.4rem; color: #FDE047; text-shadow: 2px 2px 0 #7C2D12, -1px -1px 0 #7C2D12; transform: rotate(12deg); z-index: 3; }
+
+  .paneles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .panel-preview { position: relative; background: linear-gradient(135deg,#E9D5FF 0%,#FBCFE8 100%); border: 3px solid #4C1D95; border-radius: 12px; min-height: 130px; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0.5rem; }
+  .panel-preview-emoji { font-size: 3.5rem; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2)); }
+  .panel-preview-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+  .panel-preview-bubble { position: absolute; bottom: 10px; left: 10px; right: 10px; background: white; border: 2px solid #1E293B; border-radius: 16px; padding: 6px 10px; font-size: 0.78rem; font-weight: 700; color: #1E293B; text-align: center; box-shadow: 2px 2px 0 #1E293B; z-index: 2; }
+
+  /* Drawer + toast (reutilizables) */
+  .drawer { position: fixed; inset: 0; z-index: 1000; }
+  .drawer.hidden { display: none; }
+  .drawer-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+  .drawer-panel { position: absolute; top: 0; right: 0; bottom: 0; width: 100%; max-width: 480px; background: white; padding: 1.5rem; overflow-y: auto; box-shadow: -4px 0 20px rgba(0,0,0,0.15); }
+  .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .drawer-header h3 { margin: 0; font-size: 1.3rem; font-weight: 800; color: #1E293B; }
+  .btn-cerrar { background: #F3F4F6; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 1rem; font-weight: 800; cursor: pointer; color: #4B5563; }
+  .lista-cuentos { display: flex; flex-direction: column; gap: 0.75rem; }
+  .lista-cuentos .vacio { color: #94A3B8; text-align: center; padding: 2rem 0; font-style: italic; }
+  .cuento-item { background: #FAF5FF; border: 1px solid #E9D5FF; border-radius: 12px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .cuento-titulo { font-weight: 800; color: #1E293B; font-size: 0.95rem; }
+  .cuento-meta { display: flex; gap: 0.75rem; align-items: center; font-size: 0.75rem; }
+  .cuento-estado { padding: 0.15rem 0.5rem; border-radius: 6px; font-weight: 700; }
+  .cuento-estado.borrador { background: #FEF3C7; color: #92400E; }
+  .cuento-estado.terminado { background: #D1FAE5; color: #065F46; }
+  .cuento-fecha { color: #94A3B8; font-weight: 600; }
+  .cuento-acciones { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-cuento { border: none; padding: 0.35rem 0.75rem; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-abrir { background: #8B5CF6; color: white; }
+  .btn-pdf { background: #10B981; color: white; }
+  .btn-eliminar { background: #FEE2E2; color: #991B1B; }
+
+  .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%); padding: 0.8rem 1.5rem; border-radius: 12px; font-weight: 700; font-size: 0.9rem; z-index: 2000; box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+  .toast.hidden { display: none; }
+  .toast.ok { background: #D1FAE5; color: #065F46; border: 1px solid #10B981; }
+  .toast.error { background: #FEE2E2; color: #991B1B; border: 1px solid #EF4444; }
+</style>
