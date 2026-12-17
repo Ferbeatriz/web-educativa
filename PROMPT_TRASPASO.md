@@ -36,7 +36,18 @@ Por favor, lee esos archivos primero y luego continuamos."
 2. **Resumen de sesión:** Al cerrar una sesión (por cambio de tema, por fin de jornada, o por alerta de memoria), la IA debe generar un **resumen sucinto** de todo lo relevante realizado, para que la IA que retome el trabajo entienda el contexto sin necesidad de releer todo el chat.
 
 
+## 📋 Resumen de la sesión del 2026-12-16
 
+**Objetivo:** Implementar el Taller de Escritura Creativa (curso especial de Lenguaje).
+
+**Lo que se logró:**
+- Backend: `workers/api/src/routes/taller.ts` con chat (Groq) y CRUD de producciones. Schema `schema-09-taller-escritura.sql`. Rutas registradas en `index.ts`.
+- Frontend: `src/pages/curso/taller-escritura.astro`, `src/components/taller/TallerEscritura.astro`, `src/lib/taller-api.ts`.
+- PDF con `pdf-lib` (título, alumna, fecha, párrafos).
+- Tarjeta "Taller de Escritura" en Cursos Especiales de Lenguaje.
+- Fix: `.env` con `PUBLIC_API_URL` vacío para apuntar a producción.
+
+**Pendientes:** sección "Mis cuentos" en portafolio, otros géneros, persistir chat, probar con alumna piloto.
 
 ---
 ## 📋 Resumen de la sesión del 2026-12-10

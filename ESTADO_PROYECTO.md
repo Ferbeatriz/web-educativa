@@ -429,7 +429,31 @@ web-educativa/
 ---
 ## ✅ Estado actual 
 
+## ✅ Actualización 2026-12-16 (Taller de Escritura Creativa)
 
+**Lo que se logró:**
+- **Curso especial "Taller de Escritura"** en Lenguaje, género **cuento** activo.
+- **Asistente "Profesora Pluma"** (Groq, `openai/gpt-oss-20b`, chat libre) con system prompt que prohíbe redactar por la alumna y estructura cada respuesta en: reconocimiento específico + 1-2 preguntas guía + técnica breve.
+- **Editor + chat** en `src/components/taller/TallerEscritura.astro`.
+- **Persistencia en D1** (tabla `producciones_alumna`, `schema-09-taller-escritura.sql`): estados `borrador` / `terminado`.
+- **CRUD completo:** guardar borrador, guardar y terminar, listar, abrir, actualizar, eliminar.
+- **Exportación a PDF** con `pdf-lib`: título, nombre de la alumna, fecha y párrafos.
+- **Página `/curso/taller-escritura`** + tarjeta en "Cursos Especiales" de Lenguaje.
+- **Endpoints Worker:** `/api/taller/chat` y `/api/taller/producciones` (GET/POST/PATCH/DELETE).
+- **Helper frontend:** `src/lib/taller-api.ts`.
+
+**Decisiones:**
+- Chat en modo libre; el historial vive en memoria del navegador (el cuento sí persiste).
+- `getAlumnaAutenticada` se copió localmente en `taller.ts` (mismo patrón que `progreso.ts` y `tutor.ts`).
+- Cómic se posterga: evaluar librería de personajes o subida de imágenes propias.
+- Poema y mininovela quedan para iteraciones siguientes (el backend ya soporta `genero`).
+- Se vació `PUBLIC_API_URL` en `.env` para que el frontend apunte a producción.
+
+**Pendientes:**
+- Sección "Mis cuentos" en `/mi-portafolio` (con botón PDF).
+- Otros géneros: poema, cómic, mininovela.
+- Persistir el chat en D1 (opcional).
+- Probar con la alumna piloto.
 ## ✅ Actualización 2026-12-10 (Ajedrez: Resaltado de Movimientos)
 
 **Lo que se logró:**

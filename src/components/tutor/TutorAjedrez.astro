@@ -14,7 +14,7 @@
         <div class="coordenadas-letras">
           <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
         </div>
-        
+
         <div class="tablero-fila-wrapper">
           <div class="coordenadas-numeros-izq">
             <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
@@ -39,6 +39,10 @@
           <button class="nivel-btn activo" data-nivel="facil">🦉 Búho Sabio</button>
           <button class="nivel-btn" data-nivel="intermedio">🦊 Zorro Astuto</button>
           <button class="nivel-btn" data-nivel="dificil">🐉 Dragón de Fuego</button>
+        </div>
+        <div class="selector-jugadores" style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+          <button id="btn-1jugador" class="jugador-btn activo">👤 1 jugador</button>
+          <button id="btn-2jugadores" class="jugador-btn">👥 2 jugadores</button>
         </div>
       </div>
 
@@ -69,24 +73,30 @@
 
 <script>
   import { Chess } from 'chess.js';
+  import { buscarMejorMovimiento } from '../../lib/chess-ai';
 
   function iniciarAjedrez() {
     const tableroEl = document.getElementById('tablero');
     const mensajeEl = document.getElementById('tutor-mensaje');
     const historialLista = document.getElementById('historial-lista');
     const btnReiniciar = document.getElementById('btn-reiniciar');
-    
+
     const btnModoPractica = document.getElementById('btn-modo-practica');
     const btnModoTutorial = document.getElementById('btn-modo-tutorial');
     const panelPractica = document.getElementById('panel-practica');
     const panelTutorial = document.getElementById('panel-tutorial');
 
+    const btn1Jugador = document.getElementById('btn-1jugador');
+    const btn2Jugadores = document.getElementById('btn-2jugadores');
+    const selectorNivelesEl = document.querySelector('.selector-niveles') as HTMLElement | null;
+
     if (!tableroEl || !mensajeEl || !historialLista || !btnReiniciar) return;
 
     let juego = new Chess();
-    let piezaSeleccionada = null;
-    let nivelActual = 'facil';
+    let piezaSeleccionada: string | null = null;
+    let nivelActual: 'facil' | 'intermedio' | 'dificil' = 'facil';
     let modoTutorial = false;
+    let modoDosJugadores = false;
     let leccionActualIndex = 0;
     let resaltadoActivo = true;
 
@@ -94,45 +104,42 @@
       {
         titulo: "Mate de la última fila",
         descripcion: "Usa tu torre para dar jaque mate. ¡El rey enemigo no tiene escapatoria en la última fila!",
-        fen: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1", 
-        solucion: "Re8#", 
+        fen: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+        solucion: "Re8#",
         explicacion: "¡Jaque mate! Tu torre dominó la última fila y el rey quedó atrapado."
       },
       {
         titulo: "El Enroque",
         descripcion: "Mueve el rey dos casillas hacia la torre para protegerlo. Este movimiento se llama enroque corto.",
         fen: "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1",
-        solucion: "O-O", 
+        solucion: "O-O",
         explicacion: "¡Muy bien! Has puesto a tu rey a salvo detrás de los peones."
       },
       {
         titulo: "Ataque a la Dama",
         descripcion: "Mueve tu caballo para atacar a la dama negra. ¡El caballo es la única pieza que puede hacerlo sin ser capturada!",
         fen: "rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
-        solucion: "Nc3", 
+        solucion: "Nc3",
         explicacion: "¡Excelente! Has desarrollado tu caballo y controlas el centro del tablero."
       }
     ];
 
-    const piezasUnicode = {
+    const piezasUnicode: { [key: string]: string } = {
       'p': '&#9823;', 'r': '&#9820;', 'n': '&#9822;', 'b': '&#9821;', 'q': '&#9819;', 'k': '&#9818;',
       'P': '&#9817;', 'R': '&#9814;', 'N': '&#9816;', 'B': '&#9815;', 'Q': '&#9813;', 'K': '&#9812;'
     };
 
-    // --- PIEZAS CON CONTRASTE MEJORADO ---
-    function obtenerHTMLPieza(pieza) {
+    function obtenerHTMLPieza(pieza: any): string {
       const tipo = pieza.color === 'w' ? pieza.type.toUpperCase() : pieza.type;
       const esBlanca = pieza.color === 'w';
       const caracter = piezasUnicode[tipo] || '?';
-      
-      const color = esBlanca ? '#FFFFFF' : '#2D1B15'; 
-      
-      // Para las blancas, usamos un text-shadow que hace de contorno difuminado
-      // Para las negras, una sombra normal para dar profundidad.
+
+      const color = esBlanca ? '#FFFFFF' : '#2D1B15';
+
       const sombra = esBlanca
         ? 'text-shadow: 0px 0px 2px #1E293B, 0px 0px 4px #1E293B, 0px 2px 4px rgba(0,0,0,0.3);'
         : 'text-shadow: 0px 2px 4px rgba(0,0,0,0.6);';
-      
+
       return `<span style="font-size: 2.625rem; line-height: 1; color: ${color}; ${sombra} display: flex; align-items: center; justify-content: center; pointer-events: none;">${caracter}</span>`;
     }
 
@@ -140,30 +147,32 @@
       if (!tableroEl) return;
       tableroEl.innerHTML = '';
       const board = juego.board();
-      
+
       for (let fila = 0; fila < 8; fila++) {
         for (let col = 0; col < 8; col++) {
           const pieza = board[fila][col];
           const esCasillaClara = (fila + col) % 2 === 0;
           const casilla = document.createElement('div');
-          
-          // Fondo de mármol con un tono más oscuro para las claras para dar contraste
+
           if (esCasillaClara) {
-             casilla.style.background = 'radial-gradient(circle at 30% 30%, #F8FAFC, #E2E8F0, #CBD5E1)'; 
+            casilla.style.background = 'radial-gradient(circle at 30% 30%, #F8FAFC, #E2E8F0, #CBD5E1)';
           } else {
-             casilla.style.background = 'radial-gradient(circle at 30% 30%, #115E59, #064E3B, #022C22)'; 
+            casilla.style.background = 'radial-gradient(circle at 30% 30%, #115E59, #064E3B, #022C22)';
           }
-          
+
           casilla.style.display = 'flex';
           casilla.style.alignItems = 'center';
           casilla.style.justifyContent = 'center';
           casilla.style.cursor = 'pointer';
           casilla.style.transition = 'all 0.2s';
           casilla.style.boxShadow = 'inset 0 0 5px rgba(0,0,0,0.1)';
-          
+          casilla.style.touchAction = 'manipulation';
+          casilla.style.userSelect = 'none';
+          casilla.style.webkitTapHighlightColor = 'transparent';
+
           casilla.dataset.fila = fila.toString();
           casilla.dataset.col = col.toString();
-          
+
           if (pieza) {
             casilla.innerHTML = obtenerHTMLPieza(pieza);
           }
@@ -174,24 +183,40 @@
       }
     }
 
-    function manejarClick(fila, col) {
-      if (juego.turn() !== 'w') return;
+    function manejarClick(fila: number, col: number) {
+      const turnoActual = juego.turn();
+
+      // Permitir clics:
+      // - En tutorial: solo blancas
+      // - En 2 jugadores: cualquiera (el turno actual define qué piezas)
+      // - En 1 jugador: solo blancas (la IA mueve negras)
+      if (modoTutorial) {
+        if (turnoActual !== 'w') return;
+      } else if (!modoDosJugadores) {
+        if (turnoActual !== 'w') return;
+      }
 
       const pieza = juego.get(convertirAAlgebraico(fila, col));
 
       if (piezaSeleccionada) {
         try {
-          const movimiento = juego.move({ from: piezaSeleccionada, to: convertirAAlgebraico(fila, col), promotion: 'q' });
-          
+          const movimiento = juego.move({
+            from: piezaSeleccionada,
+            to: convertirAAlgebraico(fila, col),
+            promotion: 'q'
+          });
+
           if (movimiento) {
             piezaSeleccionada = null;
             renderizarTablero();
-            
+
             if (modoTutorial) {
               evaluarTutorial(movimiento);
             } else {
-              evaluarJugada(movimiento, 'w');
-              setTimeout(() => { turnoComputadora(); }, 600);
+              evaluarJugada(movimiento, movimiento.color);
+              if (!modoDosJugadores) {
+                setTimeout(() => { turnoComputadora(); }, 600);
+              }
             }
             return;
           }
@@ -200,29 +225,37 @@
           renderizarTablero();
         }
       } else {
-        if (pieza && pieza.color === 'w') {
+        const esDelTurno = pieza && pieza.color === turnoActual;
+        const puedeSeleccionar =
+          esDelTurno &&
+          (modoTutorial ? pieza.color === 'w' : modoDosJugadores ? true : pieza.color === 'w');
+
+        if (puedeSeleccionar) {
           piezaSeleccionada = convertirAAlgebraico(fila, col);
-          renderizarTablero(); 
-          
+          renderizarTablero();
+
           const casillaNueva = document.querySelector(`[data-fila="${fila}"][data-col="${col}"]`);
           if (casillaNueva) {
-            casillaNueva.style.boxShadow = 'inset 0 0 0 4px #FBBF24'; 
-            casillaNueva.style.filter = 'brightness(1.2)';
+            (casillaNueva as HTMLElement).style.boxShadow = 'inset 0 0 0 4px #FBBF24';
+            (casillaNueva as HTMLElement).style.filter = 'brightness(1.2)';
           }
 
           if (resaltadoActivo) {
             const movimientosPosibles = juego.moves({ square: piezaSeleccionada, verbose: true });
-            movimientosPosibles.forEach((mov) => {
+            movimientosPosibles.forEach((mov: any) => {
               const letras = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
               const colTarget = letras.indexOf(mov.to[0]);
               const filaTarget = 8 - parseInt(mov.to[1]);
-              
-              const targetCasilla = document.querySelector(`[data-fila="${filaTarget}"][data-col="${colTarget}"]`);
+
+              const targetCasilla = document.querySelector(
+                `[data-fila="${filaTarget}"][data-col="${colTarget}"]`
+              );
               if (targetCasilla) {
                 const esCaptura = mov.flags.includes('c') || mov.flags.includes('e');
-                
-                targetCasilla.style.boxShadow = `inset 0 0 0 4px ${esCaptura ? '#E11D48' : '#F59E0B'}`;
-                targetCasilla.style.filter = 'brightness(1.3)';
+                (targetCasilla as HTMLElement).style.boxShadow = `inset 0 0 0 4px ${
+                  esCaptura ? '#E11D48' : '#F59E0B'
+                }`;
+                (targetCasilla as HTMLElement).style.filter = 'brightness(1.3)';
               }
             });
           }
@@ -231,52 +264,85 @@
     }
 
     function turnoComputadora() {
-      if (modoTutorial || juego.isGameOver()) return;
-      const movimientos = juego.moves({ verbose: true });
-      if (movimientos.length === 0) return;
+      if (modoTutorial || modoDosJugadores || juego.isGameOver()) return;
 
-      let movElegido;
-      if (nivelActual === 'facil') {
-        movElegido = movimientos[Math.floor(Math.random() * movimientos.length)];
-      } else if (nivelActual === 'intermedio') {
-        const capturas = movimientos.filter(m => m.flags.includes('c'));
-        movElegido = capturas.length > 0 ? capturas[Math.floor(Math.random() * capturas.length)] : movimientos[Math.floor(Math.random() * movimientos.length)];
-      } else {
-        movElegido = movimientos[Math.floor(Math.random() * movimientos.length)];
-      }
+      if (mensajeEl) mensajeEl.innerHTML = '<p>La Maestra está pensando...</p>';
 
-      juego.move(movElegido);
-      renderizarTablero();
-      
-      if (mensajeEl) mensajeEl.innerHTML = '<p>La Maestra dice: "Buena jugada. Ahora piensa en tu pr&oacute;xima estrategia."</p>';
-      evaluarJugada(movElegido, 'b');
+      setTimeout(() => {
+        try {
+          const fen = juego.fen();
+          const mov = buscarMejorMovimiento(fen, nivelActual);
+          if (!mov) return;
+
+          const movElegido = juego.move({
+            from: mov.from,
+            to: mov.to,
+            promotion: mov.promotion || 'q'
+          });
+          if (!movElegido) return;
+
+          renderizarTablero();
+          evaluarJugada(movElegido, 'b');
+        } catch (e) {
+          console.error('[ajedrez] Error en el motor:', e);
+          if (mensajeEl) {
+            mensajeEl.innerHTML = '<p>La Maestra tuvo un problema. Intenta reiniciar la partida.</p>';
+          }
+        }
+      }, 150);
     }
 
-    function evaluarJugada(movimiento, color) {
+    function evaluarJugada(movimiento: any, color: 'w' | 'b') {
       if (!mensajeEl) return;
+
       if (juego.isCheckmate()) {
-        mensajeEl.innerHTML = `<p>🎉 ¡Jaque mate! ${color === 'w' ? '¡Ganaste la partida!' : 'La computadora ganó. ¡Intenta de nuevo!'}</p>`;
+        if (modoDosJugadores) {
+          mensajeEl.innerHTML = `<p>🎉 ¡Jaque mate! Ganaron las ${color === 'w' ? 'blancas' : 'negras'}.</p>`;
+        } else {
+          mensajeEl.innerHTML = `<p>🎉 ¡Jaque mate! ${
+            color === 'w' ? '¡Ganaste la partida!' : 'La computadora ganó. ¡Intenta de nuevo!'
+          }</p>`;
+        }
         return;
       }
+
       if (juego.isCheck()) {
-        mensajeEl.innerHTML = '<p>⚠️ ¡Cuidado! Estás en jaque. Mueve tu rey o bloquea el ataque.</p>';
+        if (modoDosJugadores) {
+          mensajeEl.innerHTML = `<p>⚠️ ¡Cuidado! Las ${
+            juego.turn() === 'w' ? 'blancas' : 'negras'
+          } están en jaque. Mueve el rey o bloquea el ataque.</p>`;
+        } else {
+          mensajeEl.innerHTML = '<p>⚠️ ¡Cuidado! Estás en jaque. Mueve tu rey o bloquea el ataque.</p>';
+        }
         return;
       }
+
       if (juego.isDraw()) {
         mensajeEl.innerHTML = '<p>🤝 ¡Tablas! La partida terminó en empate.</p>';
         return;
       }
-      
-      if (color === 'w') agregarAlHistorial(movimiento);
+
+      if (modoDosJugadores) {
+        mensajeEl.innerHTML = `<p>Turno de las ${juego.turn() === 'w' ? 'blancas' : 'negras'}.</p>`;
+      } else if (color === 'b') {
+        mensajeEl.innerHTML = '<p>Tu turno. Mueve una pieza blanca.</p>';
+      } else {
+        mensajeEl.innerHTML = '<p>La Maestra está pensando...</p>';
+      }
+
+      if (color === 'w' || modoDosJugadores) agregarAlHistorial(movimiento);
     }
 
-    function evaluarTutorial(movimiento) {
+    function evaluarTutorial(movimiento: any) {
       if (!mensajeEl) return;
       const leccion = lecciones[leccionActualIndex];
-      
-      if (movimiento.san === leccion.solucion || (leccion.solucion === 'O-O' && movimiento.san.includes('O-O'))) {
+
+      if (
+        movimiento.san === leccion.solucion ||
+        (leccion.solucion === 'O-O' && movimiento.san.includes('O-O'))
+      ) {
         mensajeEl.innerHTML = `<p>✨ ${leccion.explicacion}</p>`;
-        
+
         for (let i = 0; i < 20; i++) {
           const p = document.createElement('div');
           p.className = 'particula';
@@ -286,7 +352,7 @@
           document.body.appendChild(p);
           setTimeout(() => p.remove(), 2000);
         }
-        
+
         if (leccionActualIndex < lecciones.length - 1) {
           setTimeout(() => {
             leccionActualIndex++;
@@ -303,17 +369,17 @@
           juego.undo();
           renderizarTablero();
           if (piezaSeleccionada === null) {
-             mensajeEl.innerHTML = `<p>${lecciones[leccionActualIndex].descripcion}</p>`;
+            mensajeEl.innerHTML = `<p>${lecciones[leccionActualIndex].descripcion}</p>`;
           }
         }, 1000);
       }
     }
 
-    function cargarLeccion(index) {
+    function cargarLeccion(index: number) {
       const leccion = lecciones[index];
       juego = new Chess(leccion.fen);
       piezaSeleccionada = null;
-      
+
       document.querySelectorAll('.leccion-btn').forEach((btn, i) => {
         btn.classList.toggle('activo', i === index);
       });
@@ -325,10 +391,10 @@
       renderizarTablero();
     }
 
-    function agregarAlHistorial(movimiento) {
+    function agregarAlHistorial(movimiento: any) {
       if (!historialLista) return;
-      const nombresPiezas = {
-        'p': 'Peón', 'n': 'Caballo', 'b': 'Alfil', 'r': 'Torre', 'q': 'Reina', 'k': 'Rey'
+      const nombresPiezas: { [key: string]: string } = {
+        p: 'Peón', n: 'Caballo', b: 'Alfil', r: 'Torre', q: 'Reina', k: 'Rey'
       };
       let texto = '';
       if (movimiento.flags.includes('k')) texto = 'Enroque corto';
@@ -338,7 +404,7 @@
         texto = `${pieza} a ${movimiento.to}`;
         if (movimiento.flags.includes('c')) texto += ' (captura)';
       }
-      
+
       const div = document.createElement('div');
       div.className = 'historial-item';
       div.innerHTML = `${juego.history().length}. ${texto}`;
@@ -346,7 +412,7 @@
       historialLista.scrollTop = historialLista.scrollHeight;
     }
 
-    function convertirAAlgebraico(fila, col) {
+    function convertirAAlgebraico(fila: number, col: number): string {
       const letras = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
       return `${letras[col]}${8 - fila}`;
     }
@@ -355,9 +421,9 @@
     btnModoPractica?.addEventListener('click', () => {
       modoTutorial = false;
       btnModoPractica.classList.add('activo');
-      btnModoTutorial.classList.remove('activo');
-      panelPractica.style.display = 'block';
-      panelTutorial.style.display = 'none';
+      btnModoTutorial?.classList.remove('activo');
+      if (panelPractica) panelPractica.style.display = 'block';
+      if (panelTutorial) panelTutorial.style.display = 'none';
       juego.reset();
       piezaSeleccionada = null;
       if (historialLista) historialLista.innerHTML = '';
@@ -367,29 +433,69 @@
 
     btnModoTutorial?.addEventListener('click', () => {
       modoTutorial = true;
+      // Al entrar al tutorial desactivamos 2 jugadores para no confundir
+      modoDosJugadores = false;
+      btn1Jugador?.classList.add('activo');
+      btn2Jugadores?.classList.remove('activo');
+      if (selectorNivelesEl) selectorNivelesEl.style.display = 'flex';
+
       btnModoTutorial.classList.add('activo');
-      btnModoPractica.classList.remove('activo');
-      panelTutorial.style.display = 'block';
-      panelPractica.style.display = 'none';
+      btnModoPractica?.classList.remove('activo');
+      if (panelTutorial) panelTutorial.style.display = 'block';
+      if (panelPractica) panelPractica.style.display = 'none';
       leccionActualIndex = 0;
       cargarLeccion(0);
     });
 
+    // Selector 1 jugador / 2 jugadores
+    btn1Jugador?.addEventListener('click', () => {
+      if (!modoDosJugadores) return;
+      modoDosJugadores = false;
+      btn1Jugador.classList.add('activo');
+      btn2Jugadores?.classList.remove('activo');
+      if (selectorNivelesEl) selectorNivelesEl.style.display = 'flex';
+
+      juego.reset();
+      piezaSeleccionada = null;
+      if (historialLista) historialLista.innerHTML = '';
+      if (mensajeEl) mensajeEl.innerHTML = '<p>¡Hola! Soy la Maestra del Bosque. Mueve una pieza blanca para empezar.</p>';
+      renderizarTablero();
+    });
+
+    btn2Jugadores?.addEventListener('click', () => {
+      if (modoDosJugadores) return;
+      modoDosJugadores = true;
+      btn2Jugadores.classList.add('activo');
+      btn1Jugador?.classList.remove('activo');
+      if (selectorNivelesEl) selectorNivelesEl.style.display = 'none';
+
+      juego.reset();
+      piezaSeleccionada = null;
+      if (historialLista) historialLista.innerHTML = '';
+      if (mensajeEl) mensajeEl.innerHTML = '<p>Modo 2 jugadores: muevan por turnos. Empiezan las blancas.</p>';
+      renderizarTablero();
+    });
+
     document.querySelectorAll('.leccion-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const index = parseInt(btn.getAttribute('data-leccion') || '0');
+        const index = parseInt(btn.getAttribute('data-leccion') || '0', 10);
         leccionActualIndex = index;
         cargarLeccion(index);
       });
     });
 
     btnReiniciar?.addEventListener('click', () => {
-      if (modoTutorial) cargarLeccion(leccionActualIndex);
-      else {
+      if (modoTutorial) {
+        cargarLeccion(leccionActualIndex);
+      } else {
         juego.reset();
         piezaSeleccionada = null;
         if (historialLista) historialLista.innerHTML = '';
-        if (mensajeEl) mensajeEl.innerHTML = '<p>¡Hola! Soy la Maestra del Bosque. Mueve una pieza blanca para empezar.</p>';
+        if (mensajeEl) {
+          mensajeEl.innerHTML = modoDosJugadores
+            ? '<p>Modo 2 jugadores: muevan por turnos. Empiezan las blancas.</p>'
+            : '<p>¡Hola! Soy la Maestra del Bosque. Mueve una pieza blanca para empezar.</p>';
+        }
         renderizarTablero();
       }
     });
@@ -401,17 +507,22 @@
       renderizarTablero();
     });
 
-    document.querySelectorAll('.nivel-btn').forEach(btn => {
+    document.querySelectorAll('.nivel-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nivel-btn').forEach(b => b.classList.remove('activo'));
+        document.querySelectorAll('.nivel-btn').forEach((b) => b.classList.remove('activo'));
         btn.classList.add('activo');
-        nivelActual = btn.getAttribute('data-nivel') || 'facil';
+        nivelActual = (btn.getAttribute('data-nivel') || 'facil') as 'facil' | 'intermedio' | 'dificil';
         juego.reset();
         piezaSeleccionada = null;
         if (historialLista) historialLista.innerHTML = '';
         renderizarTablero();
         if (mensajeEl) {
-          const nombreNivel = nivelActual === 'facil' ? 'Búho Sabio' : nivelActual === 'intermedio' ? 'Zorro Astuto' : 'Dragón de Fuego';
+          const nombreNivel =
+            nivelActual === 'facil'
+              ? 'Búho Sabio'
+              : nivelActual === 'intermedio'
+              ? 'Zorro Astuto'
+              : 'Dragón de Fuego';
           mensajeEl.innerHTML = `<p>¡Has elegido el nivel ${nombreNivel}! La partida ha comenzado.</p>`;
         }
       });
@@ -434,7 +545,7 @@
     background: #F8FAFC;
     border-radius: 24px;
     padding: 2rem;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
   }
 
   .ajedrez-header h2 {
@@ -444,10 +555,18 @@
     margin-bottom: 0.25rem;
     letter-spacing: 0.5px;
   }
-  .ajedrez-header p { color: #64748B; margin-bottom: 1.5rem; font-weight: 600; }
+  .ajedrez-header p {
+    color: #64748B;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+  }
 
   .ajedrez-layout {
-    display: flex; gap: 2rem; flex-wrap: wrap; justify-content: center; align-items: flex-start;
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
   }
 
   /* TABLERO ESTILO MADERA Y MÁRMOL */
@@ -455,7 +574,7 @@
     background: linear-gradient(135deg, #4A2C2A 0%, #6B4226 50%, #3E1E1C 100%);
     padding: 1.2rem;
     border-radius: 12px;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.4), inset 0 0 10px rgba(0,0,0,0.5);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(0, 0, 0, 0.5);
     border: 4px solid #D4AF37;
     position: relative;
   }
@@ -463,25 +582,58 @@
   .tablero-wrapper::before {
     content: '';
     position: absolute;
-    top: 4px; left: 4px; right: 4px; bottom: 4px;
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
     border: 1px solid rgba(212, 175, 55, 0.5);
     border-radius: 8px;
     pointer-events: none;
   }
 
-  .tablero-con-coordenadas { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
-
-  .coordenadas-letras { display: flex; margin-bottom: 8px; font-weight: 800; color: #D4AF37; }
-  .coordenadas-letras span { width: 60px; text-align: center; font-size: 0.9rem; text-shadow: 1px 1px 2px #000; }
-
-  .tablero-fila-wrapper { display: flex; align-items: center; gap: 8px; }
-
-  .coordenadas-numeros-izq, .coordenadas-numeros-der {
-    display: flex; flex-direction: column; justify-content: space-around;
-    height: 480px; font-weight: 800; color: #D4AF37; font-size: 0.9rem;
+  .tablero-con-coordenadas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
   }
-  .coordenadas-numeros-izq span, .coordenadas-numeros-der span { 
-    height: 60px; display: flex; align-items: center; text-shadow: 1px 1px 2px #000;
+
+  .coordenadas-letras {
+    display: flex;
+    margin-bottom: 8px;
+    font-weight: 800;
+    color: #D4AF37;
+  }
+  .coordenadas-letras span {
+    width: 60px;
+    text-align: center;
+    font-size: 0.9rem;
+    text-shadow: 1px 1px 2px #000;
+  }
+
+  .tablero-fila-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .coordenadas-numeros-izq,
+  .coordenadas-numeros-der {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    height: 480px;
+    font-weight: 800;
+    color: #D4AF37;
+    font-size: 0.9rem;
+  }
+  .coordenadas-numeros-izq span,
+  .coordenadas-numeros-der span {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    text-shadow: 1px 1px 2px #000;
   }
 
   .tablero {
@@ -490,78 +642,215 @@
     grid-template-rows: repeat(8, 60px);
     border: 3px solid #1A0F0D;
     overflow: hidden;
-    box-shadow: 0 0 0 2px #D4AF37, inset 0 0 20px rgba(0,0,0,0.3);
+    box-shadow: 0 0 0 2px #D4AF37, inset 0 0 20px rgba(0, 0, 0, 0.3);
+    touch-action: manipulation;
+    user-select: none;
   }
 
   .tablero > div {
     transition: all 0.2s ease;
+    touch-action: manipulation;
+    user-select: none;
   }
 
   /* PANEL DEL TUTOR */
   .tutor-panel {
-    flex: 1; min-width: 300px; max-width: 380px;
-    background: white; border: 1px solid #E2E8F0;
-    border-radius: 20px; padding: 1.5rem;
-    display: flex; flex-direction: column; gap: 1.2rem;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    flex: 1;
+    min-width: 300px;
+    max-width: 380px;
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
   }
 
-  .selector-modos { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .selector-modos {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
   .btn-modo {
-    flex: 1; padding: 0.6rem; border: 2px solid #E2E8F0;
-    background: #F8FAFC; color: #475569;
-    border-radius: 12px; font-weight: 800; cursor: pointer; transition: all 0.2s;
+    flex: 1;
+    padding: 0.6rem;
+    border: 2px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #475569;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
     font-family: inherit;
   }
-  .btn-modo.activo { background: #1E293B; color: white; border-color: #1E293B; }
+  .btn-modo.activo {
+    background: #1E293B;
+    color: white;
+    border-color: #1E293B;
+  }
 
-  .selector-niveles, .selector-lecciones { display: flex; gap: 0.5rem; justify-content: space-between; }
-  .nivel-btn, .leccion-btn {
-    flex: 1; padding: 0.5rem; border: 2px solid #E2E8F0;
-    background: #F8FAFC; color: #475569; border-radius: 10px;
-    font-size: 0.75rem; font-weight: 800; cursor: pointer; transition: all 0.2s;
+  .selector-niveles,
+  .selector-lecciones {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+  .nivel-btn,
+  .leccion-btn {
+    flex: 1;
+    padding: 0.5rem;
+    border: 2px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #475569;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
     font-family: inherit;
   }
-  .nivel-btn.activo, .leccion-btn.activo {
-    background: #D4AF37; color: #1E293B; border-color: #D4AF37;
+  .nivel-btn.activo,
+  .leccion-btn.activo {
+    background: #D4AF37;
+    color: #1E293B;
+    border-color: #D4AF37;
+  }
+
+  .jugador-btn {
+    flex: 1;
+    padding: 0.5rem;
+    border: 2px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #475569;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .jugador-btn.activo {
+    background: #D4AF37;
+    color: #1E293B;
+    border-color: #D4AF37;
   }
 
   .tutor-mensaje {
-    background: #F8FAFC; padding: 1.2rem; border-radius: 16px;
-    border-left: 5px solid #D4AF37; font-weight: 600;
-    color: #1E293B; min-height: 90px; display: flex; align-items: center;
+    background: #F8FAFC;
+    padding: 1.2rem;
+    border-radius: 16px;
+    border-left: 5px solid #D4AF37;
+    font-weight: 600;
+    color: #1E293B;
+    min-height: 90px;
+    display: flex;
+    align-items: center;
     line-height: 1.5;
   }
 
   .tutor-historial {
-    flex: 1; background: #F8FAFC; border: 1px solid #E2E8F0;
-    border-radius: 16px; padding: 1rem; max-height: 200px;
-    overflow-y: auto; font-size: 0.85rem;
+    flex: 1;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    padding: 1rem;
+    max-height: 200px;
+    overflow-y: auto;
+    font-size: 0.85rem;
   }
-  .historial-titulo { font-weight: 800; color: #1E293B; margin-bottom: 0.5rem; font-size: 0.9rem; }
-  .historial-item { padding: 0.3rem 0.5rem; border-bottom: 1px solid #E2E8F0; color: #475569; }
+  .historial-titulo {
+    font-weight: 800;
+    color: #1E293B;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+  }
+  .historial-item {
+    padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid #E2E8F0;
+    color: #475569;
+  }
 
-  .botones-accion { display: flex; flex-direction: column; gap: 0.5rem; }
-  
-  .btn-reiniciar, .btn-secundario {
-    border: none; padding: 0.8rem; border-radius: 12px; font-weight: 800;
-    cursor: pointer; transition: all 0.2s; font-family: inherit; text-align: center;
+  .botones-accion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
-  .btn-reiniciar { background: #1E293B; color: white; }
-  .btn-reiniciar:hover { background: #0F172A; transform: translateY(-1px); }
-  .btn-secundario { background: #F1F5F9; color: #475569; }
-  .btn-secundario:hover { background: #E2E8F0; }
+
+  .btn-reiniciar,
+  .btn-secundario {
+    border: none;
+    padding: 0.8rem;
+    border-radius: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    text-align: center;
+  }
+  .btn-reiniciar {
+    background: #1E293B;
+    color: white;
+  }
+  .btn-reiniciar:hover {
+    background: #0F172A;
+    transform: translateY(-1px);
+  }
+  .btn-secundario {
+    background: #F1F5F9;
+    color: #475569;
+  }
+  .btn-secundario:hover {
+    background: #E2E8F0;
+  }
 
   .particula {
-    position: fixed; pointer-events: none; font-size: 1.5rem;
-    transition: all 1.5s ease-out; z-index: 9998;
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.5rem;
+    transition: all 1.5s ease-out;
+    z-index: 9998;
   }
 
   @media (max-width: 640px) {
-    .tablero { grid-template-columns: repeat(8, 40px); grid-template-rows: repeat(8, 40px); }
-    .coordenadas-letras span { width: 40px; }
-    .coordenadas-numeros-izq, .coordenadas-numeros-der { height: 320px; }
-    .coordenadas-numeros-izq span, .coordenadas-numeros-der span { height: 40px; }
-    .ajedrez-layout { flex-direction: column; align-items: center; }
+    .tablero {
+      grid-template-columns: repeat(8, 40px);
+      grid-template-rows: repeat(8, 40px);
+    }
+    .coordenadas-letras span {
+      width: 40px;
+    }
+    .coordenadas-numeros-izq,
+    .coordenadas-numeros-der {
+      height: 320px;
+    }
+    .coordenadas-numeros-izq span,
+    .coordenadas-numeros-der span {
+      height: 40px;
+    }
+    .ajedrez-layout {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+
+  /* Tablet: tablero más grande */
+  @media (min-width: 768px) {
+    .tablero {
+      grid-template-columns: repeat(8, 68px);
+      grid-template-rows: repeat(8, 68px);
+    }
+    .coordenadas-letras span {
+      width: 68px;
+    }
+    .coordenadas-numeros-izq,
+    .coordenadas-numeros-der {
+      height: 544px;
+    }
+    .coordenadas-numeros-izq span,
+    .coordenadas-numeros-der span {
+      height: 68px;
+    }
   }
 </style>
