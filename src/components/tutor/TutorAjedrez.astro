@@ -3,8 +3,11 @@
 ---
 <div class="ajedrez-container" id="ajedrez-container">
   <div class="ajedrez-header">
-    <h2>🦄 La Maestra del Bosque</h2>
-    <p>Juega, aprende y conviértete en una gran estratega.</p>
+    <div>
+      <h2>🌿 La Maestra del Bosque</h2>
+      <p>Juega, aprende y conviértete en una gran estratega.</p>
+    </div>
+    <button id="btn-sonido" class="btn-sonido" title="Sonido">🔊</button>
   </div>
 
   <div class="ajedrez-layout">
@@ -40,7 +43,7 @@
           <button class="nivel-btn" data-nivel="intermedio">🦊 Zorro Astuto</button>
           <button class="nivel-btn" data-nivel="dificil">🐉 Dragón de Fuego</button>
         </div>
-        <div class="selector-jugadores" style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+        <div class="selector-jugadores">
           <button id="btn-1jugador" class="jugador-btn activo">👤 1 jugador</button>
           <button id="btn-2jugadores" class="jugador-btn">👥 2 jugadores</button>
         </div>
@@ -80,6 +83,7 @@
     const mensajeEl = document.getElementById('tutor-mensaje');
     const historialLista = document.getElementById('historial-lista');
     const btnReiniciar = document.getElementById('btn-reiniciar');
+    const btnSonido = document.getElementById('btn-sonido');
 
     const btnModoPractica = document.getElementById('btn-modo-practica');
     const btnModoTutorial = document.getElementById('btn-modo-tutorial');
@@ -99,6 +103,30 @@
     let modoDosJugadores = false;
     let leccionActualIndex = 0;
     let resaltadoActivo = true;
+    let sonidoActivo = true;
+
+    // --- Audio simple (WebAudio) ---
+    let audioCtx: AudioContext | null = null;
+    function reproducirTono(freq: number, duracion = 0.08, tipo: OscillatorType = 'sine', vol = 0.08) {
+      if (!sonidoActivo) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = tipo;
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duracion);
+        osc.stop(audioCtx.currentTime + duracion);
+      } catch { /* silencioso */ }
+    }
+    const sonidoSeleccionar = () => reproducirTono(660, 0.06, 'triangle', 0.06);
+    const sonidoMover = () => reproducirTono(440, 0.09, 'sine', 0.08);
+    const sonidoCaptura = () => reproducirTono(220, 0.14, 'sawtooth', 0.06);
+    const sonidoJaque = () => reproducirTono(880, 0.15, 'square', 0.05);
 
     const lecciones = [
       {
@@ -133,14 +161,11 @@
       const tipo = pieza.color === 'w' ? pieza.type.toUpperCase() : pieza.type;
       const esBlanca = pieza.color === 'w';
       const caracter = piezasUnicode[tipo] || '?';
-
-      const color = esBlanca ? '#FFFFFF' : '#2D1B15';
-
+      const color = esBlanca ? '#FFFBEB' : '#1F2937';
       const sombra = esBlanca
-        ? 'text-shadow: 0px 0px 2px #1E293B, 0px 0px 4px #1E293B, 0px 2px 4px rgba(0,0,0,0.3);'
-        : 'text-shadow: 0px 2px 4px rgba(0,0,0,0.6);';
-
-      return `<span style="font-size: 2.625rem; line-height: 1; color: ${color}; ${sombra} display: flex; align-items: center; justify-content: center; pointer-events: none;">${caracter}</span>`;
+        ? 'text-shadow: 0 1px 0 rgba(0,0,0,0.45), 0 -1px 0 rgba(0,0,0,0.2), 0 2px 3px rgba(0,0,0,0.35);'
+        : 'text-shadow: 0 1px 0 rgba(255,255,255,0.18), 0 2px 3px rgba(0,0,0,0.55);';
+      return `<span class="pieza" style="color: ${color}; ${sombra}">${caracter}</span>`;
     }
 
     function renderizarTablero() {
@@ -153,23 +178,7 @@
           const pieza = board[fila][col];
           const esCasillaClara = (fila + col) % 2 === 0;
           const casilla = document.createElement('div');
-
-          if (esCasillaClara) {
-            casilla.style.background = 'radial-gradient(circle at 30% 30%, #F8FAFC, #E2E8F0, #CBD5E1)';
-          } else {
-            casilla.style.background = 'radial-gradient(circle at 30% 30%, #115E59, #064E3B, #022C22)';
-          }
-
-          casilla.style.display = 'flex';
-          casilla.style.alignItems = 'center';
-          casilla.style.justifyContent = 'center';
-          casilla.style.cursor = 'pointer';
-          casilla.style.transition = 'all 0.2s';
-          casilla.style.boxShadow = 'inset 0 0 5px rgba(0,0,0,0.1)';
-          casilla.style.touchAction = 'manipulation';
-          casilla.style.userSelect = 'none';
-          casilla.style.webkitTapHighlightColor = 'transparent';
-
+          casilla.className = `casilla ${esCasillaClara ? 'casilla-clara' : 'casilla-oscura'}`;
           casilla.dataset.fila = fila.toString();
           casilla.dataset.col = col.toString();
 
@@ -181,15 +190,20 @@
           tableroEl.appendChild(casilla);
         }
       }
+
+      // Re-aplicar el estado de selección si lo hay (para animaciones)
+      if (piezaSeleccionada) {
+        const letras = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        const colSel = letras.indexOf(piezaSeleccionada[0]);
+        const filaSel = 8 - parseInt(piezaSeleccionada[1]);
+        const sel = document.querySelector(`.casilla[data-fila="${filaSel}"][data-col="${colSel}"]`);
+        if (sel) sel.classList.add('seleccionada');
+      }
     }
 
     function manejarClick(fila: number, col: number) {
       const turnoActual = juego.turn();
 
-      // Permitir clics:
-      // - En tutorial: solo blancas
-      // - En 2 jugadores: cualquiera (el turno actual define qué piezas)
-      // - En 1 jugador: solo blancas (la IA mueve negras)
       if (modoTutorial) {
         if (turnoActual !== 'w') return;
       } else if (!modoDosJugadores) {
@@ -207,7 +221,13 @@
           });
 
           if (movimiento) {
+            const origen = piezaSeleccionada;
             piezaSeleccionada = null;
+
+            if (movimiento.flags.includes('c') || movimiento.flags.includes('e')) sonidoCaptura();
+            else sonidoMover();
+
+            animarMovimiento(origen, convertirAAlgebraico(fila, col));
             renderizarTablero();
 
             if (modoTutorial) {
@@ -232,13 +252,11 @@
 
         if (puedeSeleccionar) {
           piezaSeleccionada = convertirAAlgebraico(fila, col);
+          sonidoSeleccionar();
           renderizarTablero();
 
-          const casillaNueva = document.querySelector(`[data-fila="${fila}"][data-col="${col}"]`);
-          if (casillaNueva) {
-            (casillaNueva as HTMLElement).style.boxShadow = 'inset 0 0 0 4px #FBBF24';
-            (casillaNueva as HTMLElement).style.filter = 'brightness(1.2)';
-          }
+          const casillaNueva = document.querySelector(`.casilla[data-fila="${fila}"][data-col="${col}"]`);
+          if (casillaNueva) casillaNueva.classList.add('seleccionada');
 
           if (resaltadoActivo) {
             const movimientosPosibles = juego.moves({ square: piezaSeleccionada, verbose: true });
@@ -248,14 +266,11 @@
               const filaTarget = 8 - parseInt(mov.to[1]);
 
               const targetCasilla = document.querySelector(
-                `[data-fila="${filaTarget}"][data-col="${colTarget}"]`
-              );
+                `.casilla[data-fila="${filaTarget}"][data-col="${colTarget}"]`
+              ) as HTMLElement | null;
               if (targetCasilla) {
                 const esCaptura = mov.flags.includes('c') || mov.flags.includes('e');
-                (targetCasilla as HTMLElement).style.boxShadow = `inset 0 0 0 4px ${
-                  esCaptura ? '#E11D48' : '#F59E0B'
-                }`;
-                (targetCasilla as HTMLElement).style.filter = 'brightness(1.3)';
+                targetCasilla.classList.add(esCaptura ? 'captura' : 'movible');
               }
             });
           }
@@ -263,10 +278,26 @@
       }
     }
 
+    function animarMovimiento(origen: string, destino: string) {
+      const letras = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+      const [fo, co] = [8 - parseInt(origen[1]), letras.indexOf(origen[0])];
+      const [fd, cd] = [8 - parseInt(destino[1]), letras.indexOf(destino[0])];
+      const casillaOrigen = document.querySelector(`.casilla[data-fila="${fo}"][data-col="${co}"]`);
+      const casillaDestino = document.querySelector(`.casilla[data-fila="${fd}"][data-col="${cd}"]`);
+      if (casillaOrigen) {
+        casillaOrigen.classList.add('destello-origen');
+        setTimeout(() => casillaOrigen.classList.remove('destello-origen'), 300);
+      }
+      if (casillaDestino) {
+        casillaDestino.classList.add('destello-destino');
+        setTimeout(() => casillaDestino.classList.remove('destello-destino'), 400);
+      }
+    }
+
     function turnoComputadora() {
       if (modoTutorial || modoDosJugadores || juego.isGameOver()) return;
 
-      if (mensajeEl) mensajeEl.innerHTML = '<p>La Maestra está pensando...</p>';
+      if (mensajeEl) mensajeEl.innerHTML = '<p class="pensando">La Maestra está pensando<span class="puntos">...</span></p>';
 
       setTimeout(() => {
         try {
@@ -281,6 +312,10 @@
           });
           if (!movElegido) return;
 
+          if (movElegido.flags.includes('c') || movElegido.flags.includes('e')) sonidoCaptura();
+          else sonidoMover();
+
+          animarMovimiento(mov.from, mov.to);
           renderizarTablero();
           evaluarJugada(movElegido, 'b');
         } catch (e) {
@@ -307,6 +342,7 @@
       }
 
       if (juego.isCheck()) {
+        sonidoJaque();
         if (modoDosJugadores) {
           mensajeEl.innerHTML = `<p>⚠️ ¡Cuidado! Las ${
             juego.turn() === 'w' ? 'blancas' : 'negras'
@@ -407,7 +443,7 @@
 
       const div = document.createElement('div');
       div.className = 'historial-item';
-      div.innerHTML = `${juego.history().length}. ${texto}`;
+      div.innerHTML = `<span class="historial-num">${juego.history().length}.</span> ${texto}`;
       historialLista.appendChild(div);
       historialLista.scrollTop = historialLista.scrollHeight;
     }
@@ -433,7 +469,6 @@
 
     btnModoTutorial?.addEventListener('click', () => {
       modoTutorial = true;
-      // Al entrar al tutorial desactivamos 2 jugadores para no confundir
       modoDosJugadores = false;
       btn1Jugador?.classList.add('activo');
       btn2Jugadores?.classList.remove('activo');
@@ -447,7 +482,6 @@
       cargarLeccion(0);
     });
 
-    // Selector 1 jugador / 2 jugadores
     btn1Jugador?.addEventListener('click', () => {
       if (!modoDosJugadores) return;
       modoDosJugadores = false;
@@ -507,6 +541,13 @@
       renderizarTablero();
     });
 
+    btnSonido?.addEventListener('click', () => {
+      sonidoActivo = !sonidoActivo;
+      btnSonido.textContent = sonidoActivo ? '🔊' : '🔇';
+      btnSonido.classList.toggle('off', !sonidoActivo);
+      if (sonidoActivo) sonidoSeleccionar();
+    });
+
     document.querySelectorAll('.nivel-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nivel-btn').forEach((b) => b.classList.remove('activo'));
@@ -542,24 +583,50 @@
     max-width: 1000px;
     margin: 2rem auto;
     font-family: 'Nunito', system-ui, sans-serif;
-    background: #F8FAFC;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(134, 239, 172, 0.25), transparent 40%),
+      radial-gradient(circle at 90% 20%, rgba(253, 224, 71, 0.25), transparent 40%),
+      radial-gradient(circle at 50% 90%, rgba(196, 181, 253, 0.20), transparent 45%),
+      #F6FAF7;
     border-radius: 24px;
     padding: 2rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 10px 30px rgba(34, 197, 94, 0.08);
+    border: 1px solid #DCFCE7;
   }
 
+  .ajedrez-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
   .ajedrez-header h2 {
-    color: #1E293B;
+    color: #14532D;
     font-size: 1.8rem;
     font-family: 'Fredoka One', cursive;
-    margin-bottom: 0.25rem;
+    margin: 0 0 0.25rem 0;
     letter-spacing: 0.5px;
   }
   .ajedrez-header p {
-    color: #64748B;
-    margin-bottom: 1.5rem;
+    color: #4B5563;
+    margin: 0;
     font-weight: 600;
   }
+  .btn-sonido {
+    background: #FFFFFF;
+    border: 2px solid #BBF7D0;
+    color: #166534;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-sonido:hover { background: #F0FDF4; border-color: #86EFAC; }
+  .btn-sonido.off { opacity: 0.6; }
 
   .ajedrez-layout {
     display: flex;
@@ -569,89 +636,131 @@
     align-items: flex-start;
   }
 
-  /* TABLERO ESTILO MADERA Y MÁRMOL */
+  /* TABLERO: madera clara + verde salvia */
   .tablero-wrapper {
-    background: linear-gradient(135deg, #4A2C2A 0%, #6B4226 50%, #3E1E1C 100%);
-    padding: 1.2rem;
-    border-radius: 12px;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(0, 0, 0, 0.5);
-    border: 4px solid #D4AF37;
+    background: linear-gradient(135deg, #6B4226 0%, #8B5A2B 50%, #5D3A1A 100%);
+    padding: 1rem;
+    border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25), inset 0 0 10px rgba(0, 0, 0, 0.3);
+    border: 4px solid #EAB308;
     position: relative;
   }
-
   .tablero-wrapper::before {
     content: '';
     position: absolute;
-    top: 4px;
-    left: 4px;
-    right: 4px;
-    bottom: 4px;
-    border: 1px solid rgba(212, 175, 55, 0.5);
+    top: 4px; left: 4px; right: 4px; bottom: 4px;
+    border: 1px solid rgba(234, 179, 8, 0.5);
     border-radius: 8px;
     pointer-events: none;
   }
-
-  .tablero-con-coordenadas {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    position: relative;
-    z-index: 1;
+  .tablero-con-coordenadas { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
+  .coordenadas-letras { display: flex; margin-bottom: 8px; font-weight: 800; color: #FEF3C7; }
+  .coordenadas-letras span { width: 60px; text-align: center; font-size: 0.9rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.6); }
+  .tablero-fila-wrapper { display: flex; align-items: center; gap: 8px; }
+  .coordenadas-numeros-izq, .coordenadas-numeros-der {
+    display: flex; flex-direction: column; justify-content: space-around;
+    height: 480px; font-weight: 800; color: #FEF3C7; font-size: 0.9rem;
   }
-
-  .coordenadas-letras {
-    display: flex;
-    margin-bottom: 8px;
-    font-weight: 800;
-    color: #D4AF37;
-  }
-  .coordenadas-letras span {
-    width: 60px;
-    text-align: center;
-    font-size: 0.9rem;
-    text-shadow: 1px 1px 2px #000;
-  }
-
-  .tablero-fila-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .coordenadas-numeros-izq,
-  .coordenadas-numeros-der {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    height: 480px;
-    font-weight: 800;
-    color: #D4AF37;
-    font-size: 0.9rem;
-  }
-  .coordenadas-numeros-izq span,
-  .coordenadas-numeros-der span {
-    height: 60px;
-    display: flex;
-    align-items: center;
-    text-shadow: 1px 1px 2px #000;
+  .coordenadas-numeros-izq span, .coordenadas-numeros-der span {
+    height: 60px; display: flex; align-items: center; text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
   }
 
   .tablero {
     display: grid;
     grid-template-columns: repeat(8, 60px);
     grid-template-rows: repeat(8, 60px);
-    border: 3px solid #1A0F0D;
+    border: 3px solid #3F2A16;
     overflow: hidden;
-    box-shadow: 0 0 0 2px #D4AF37, inset 0 0 20px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 2px #EAB308, inset 0 0 20px rgba(0, 0, 0, 0.25);
     touch-action: manipulation;
     user-select: none;
+    border-radius: 6px;
   }
 
-  .tablero > div {
-    transition: all 0.2s ease;
+  .casilla {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
     touch-action: manipulation;
     user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
+  .casilla-clara {
+    background: linear-gradient(135deg, #FEF9E7 0%, #F7EEDC 100%);
+  }
+  .casilla-oscura {
+    background: linear-gradient(135deg, #A7C4A0 0%, #8CAB88 100%);
+  }
+
+  .casilla:hover { filter: brightness(1.05); }
+
+  .casilla.seleccionada {
+    background: #FDE68A !important;
+    box-shadow: inset 0 0 0 4px #F59E0B, inset 0 0 14px rgba(245, 158, 11, 0.4);
+    animation: pulso-seleccion 1s infinite;
+  }
+  @keyframes pulso-seleccion {
+    0%, 100% { box-shadow: inset 0 0 0 4px #F59E0B, inset 0 0 14px rgba(245, 158, 11, 0.4); }
+    50% { box-shadow: inset 0 0 0 4px #FBBF24, inset 0 0 20px rgba(245, 158, 11, 0.6); }
+  }
+
+  .casilla.movible::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(22, 101, 52, 0.55);
+    box-shadow: 0 0 0 2px rgba(22, 101, 52, 0.7), 0 0 10px rgba(22, 101, 52, 0.3);
+    pointer-events: none;
+    animation: aparecer-punto 0.2s ease-out;
+  }
+  @keyframes aparecer-punto {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .casilla.captura::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 8px;
+    border: 4px solid rgba(220, 38, 38, 0.75);
+    background: rgba(220, 38, 38, 0.12);
+    pointer-events: none;
+    animation: pulso-captura 0.8s infinite;
+  }
+  @keyframes pulso-captura {
+    0%, 100% { border-color: rgba(220, 38, 38, 0.75); }
+    50% { border-color: rgba(220, 38, 38, 0.35); }
+  }
+
+  .casilla.destello-origen { animation: destello-origen 0.3s ease-out; }
+  @keyframes destello-origen {
+    0% { box-shadow: inset 0 0 0 4px #60A5FA; }
+    100% { box-shadow: inset 0 0 0 0 transparent; }
+  }
+  .casilla.destello-destino { animation: destello-destino 0.4s ease-out; }
+  @keyframes destello-destino {
+    0% { box-shadow: inset 0 0 0 4px #34D399; }
+    100% { box-shadow: inset 0 0 0 0 transparent; }
+  }
+
+  .pieza {
+    font-size: 2.6rem;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+    transition: transform 0.15s ease;
+    z-index: 2;
+  }
+  .casilla:hover .pieza { transform: scale(1.04); }
 
   /* PANEL DEL TUTOR */
   .tutor-panel {
@@ -659,26 +768,22 @@
     min-width: 300px;
     max-width: 380px;
     background: white;
-    border: 1px solid #E2E8F0;
+    border: 2px solid #BBF7D0;
     border-radius: 20px;
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 1.2rem;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+    gap: 1rem;
+    box-shadow: 0 8px 24px rgba(34, 197, 94, 0.08);
   }
 
-  .selector-modos {
-    display: flex;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
-  }
+  .selector-modos { display: flex; gap: 0.5rem; }
   .btn-modo {
     flex: 1;
     padding: 0.6rem;
-    border: 2px solid #E2E8F0;
-    background: #F8FAFC;
-    color: #475569;
+    border: 2px solid #DCFCE7;
+    background: #F0FDF4;
+    color: #166534;
     border-radius: 12px;
     font-weight: 800;
     cursor: pointer;
@@ -686,24 +791,24 @@
     font-family: inherit;
   }
   .btn-modo.activo {
-    background: #1E293B;
+    background: #16A34A;
     color: white;
-    border-color: #1E293B;
+    border-color: #16A34A;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
   }
 
-  .selector-niveles,
-  .selector-lecciones {
+  .selector-niveles, .selector-lecciones {
     display: flex;
     gap: 0.5rem;
     justify-content: space-between;
+    margin-top: 0.5rem;
   }
-  .nivel-btn,
-  .leccion-btn {
+  .nivel-btn, .leccion-btn {
     flex: 1;
     padding: 0.5rem;
-    border: 2px solid #E2E8F0;
-    background: #F8FAFC;
-    color: #475569;
+    border: 2px solid #DCFCE7;
+    background: #F0FDF4;
+    color: #166534;
     border-radius: 10px;
     font-size: 0.75rem;
     font-weight: 800;
@@ -711,19 +816,24 @@
     transition: all 0.2s;
     font-family: inherit;
   }
-  .nivel-btn.activo,
-  .leccion-btn.activo {
-    background: #D4AF37;
-    color: #1E293B;
-    border-color: #D4AF37;
+  .nivel-btn.activo, .leccion-btn.activo {
+    background: #EAB308;
+    color: #422006;
+    border-color: #EAB308;
+    box-shadow: 0 4px 10px rgba(234, 179, 8, 0.3);
   }
 
+  .selector-jugadores {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
   .jugador-btn {
     flex: 1;
     padding: 0.5rem;
-    border: 2px solid #E2E8F0;
-    background: #F8FAFC;
-    color: #475569;
+    border: 2px solid #DCFCE7;
+    background: #F0FDF4;
+    color: #166534;
     border-radius: 10px;
     font-size: 0.75rem;
     font-weight: 800;
@@ -732,54 +842,59 @@
     font-family: inherit;
   }
   .jugador-btn.activo {
-    background: #D4AF37;
-    color: #1E293B;
-    border-color: #D4AF37;
+    background: #EAB308;
+    color: #422006;
+    border-color: #EAB308;
+    box-shadow: 0 4px 10px rgba(234, 179, 8, 0.3);
   }
 
   .tutor-mensaje {
-    background: #F8FAFC;
-    padding: 1.2rem;
+    background: #FEFCE8;
+    padding: 1rem 1.2rem;
     border-radius: 16px;
-    border-left: 5px solid #D4AF37;
+    border-left: 5px solid #EAB308;
     font-weight: 600;
     color: #1E293B;
     min-height: 90px;
     display: flex;
     align-items: center;
     line-height: 1.5;
+    font-size: 0.95rem;
+  }
+  .tutor-mensaje p { margin: 0; }
+  .tutor-mensaje .pensando { font-style: italic; color: #6B7280; }
+  .tutor-mensaje .puntos { display: inline-block; animation: puntos 1.4s infinite; }
+  @keyframes puntos {
+    0% { opacity: 0.3; }
+    50% { opacity: 1; }
+    100% { opacity: 0.3; }
   }
 
   .tutor-historial {
     flex: 1;
-    background: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    background: #F9FAFB;
+    border: 1px solid #E5E7EB;
     border-radius: 16px;
-    padding: 1rem;
+    padding: 0.75rem 1rem;
     max-height: 200px;
     overflow-y: auto;
     font-size: 0.85rem;
   }
   .historial-titulo {
     font-weight: 800;
-    color: #1E293B;
+    color: #166534;
     margin-bottom: 0.5rem;
     font-size: 0.9rem;
   }
   .historial-item {
-    padding: 0.3rem 0.5rem;
-    border-bottom: 1px solid #E2E8F0;
+    padding: 0.3rem 0.4rem;
+    border-bottom: 1px solid #F3F4F6;
     color: #475569;
   }
+  .historial-num { font-weight: 800; color: #16A34A; margin-right: 0.3rem; }
 
-  .botones-accion {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .btn-reiniciar,
-  .btn-secundario {
+  .botones-accion { display: flex; flex-direction: column; gap: 0.5rem; }
+  .btn-reiniciar, .btn-secundario {
     border: none;
     padding: 0.8rem;
     border-radius: 12px;
@@ -790,20 +905,13 @@
     text-align: center;
   }
   .btn-reiniciar {
-    background: #1E293B;
+    background: #16A34A;
     color: white;
+    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
   }
-  .btn-reiniciar:hover {
-    background: #0F172A;
-    transform: translateY(-1px);
-  }
-  .btn-secundario {
-    background: #F1F5F9;
-    color: #475569;
-  }
-  .btn-secundario:hover {
-    background: #E2E8F0;
-  }
+  .btn-reiniciar:hover { background: #15803D; transform: translateY(-1px); }
+  .btn-secundario { background: #F0FDF4; color: #166534; border: 2px solid #DCFCE7; }
+  .btn-secundario:hover { background: #DCFCE7; }
 
   .particula {
     position: fixed;
@@ -814,43 +922,19 @@
   }
 
   @media (max-width: 640px) {
-    .tablero {
-      grid-template-columns: repeat(8, 40px);
-      grid-template-rows: repeat(8, 40px);
-    }
-    .coordenadas-letras span {
-      width: 40px;
-    }
-    .coordenadas-numeros-izq,
-    .coordenadas-numeros-der {
-      height: 320px;
-    }
-    .coordenadas-numeros-izq span,
-    .coordenadas-numeros-der span {
-      height: 40px;
-    }
-    .ajedrez-layout {
-      flex-direction: column;
-      align-items: center;
-    }
+    .tablero { grid-template-columns: repeat(8, 40px); grid-template-rows: repeat(8, 40px); }
+    .coordenadas-letras span { width: 40px; }
+    .coordenadas-numeros-izq, .coordenadas-numeros-der { height: 320px; }
+    .coordenadas-numeros-izq span, .coordenadas-numeros-der span { height: 40px; }
+    .pieza { font-size: 1.9rem; }
+    .ajedrez-layout { flex-direction: column; align-items: center; }
   }
 
-  /* Tablet: tablero más grande */
   @media (min-width: 768px) {
-    .tablero {
-      grid-template-columns: repeat(8, 68px);
-      grid-template-rows: repeat(8, 68px);
-    }
-    .coordenadas-letras span {
-      width: 68px;
-    }
-    .coordenadas-numeros-izq,
-    .coordenadas-numeros-der {
-      height: 544px;
-    }
-    .coordenadas-numeros-izq span,
-    .coordenadas-numeros-der span {
-      height: 68px;
-    }
+    .tablero { grid-template-columns: repeat(8, 68px); grid-template-rows: repeat(8, 68px); }
+    .coordenadas-letras span { width: 68px; }
+    .coordenadas-numeros-izq, .coordenadas-numeros-der { height: 544px; }
+    .coordenadas-numeros-izq span, .coordenadas-numeros-der span { height: 68px; }
+    .pieza { font-size: 3rem; }
   }
 </style>

@@ -478,7 +478,31 @@ web-educativa/
 - Skins intercambiables (Bosque, Brujas, Navidad, Fútbol, Espacio) — siguen pendientes.
 - Sección "Mis cuentos" en `/mi-portafolio`.
 - Semana 6 del Mes 2 (página pública).
+## ✅ Actualización 2026-12-17 (Taller de Cómic)
 
+**Lo que se logró:**
+- **Curso especial "Taller de Cómic"** en Lenguaje, junto al Taller de Escritura.
+- **Portada con rayos radiales (SVG)**, título y autor en tipografía `Bangers`, onomatopeya "¡POW!".
+- **4 viñetas editables**: emoji (selector) + texto (bocadillo) + opción de subir imagen propia (redimensionada a 600px, guardada como dataURL).
+- **Preview en vivo** mientras se edita.
+- **Persistencia en D1** reutilizando `producciones_alumna` con `genero: 'comic'` (contenido = JSON del cómic).
+- **CRUD completo**: guardar borrador, guardar y terminar, listar, abrir, eliminar.
+- **Exportación a PDF** con `pdf-lib`: título, autor y 4 viñetas con número + texto del bocadillo. Las imágenes subidas se incrustan. **Los emojis no aparecen en el PDF** (limitación de `pdf-lib` con fuentes estándar WinAnsi; pendiente convertir emojis a imagen o embeber fuente con soporte de emojis).
+- **Página `/curso/taller-comic`** y tarjeta "Taller de Cómic" en Cursos Especiales de Lenguaje.
+- **Filtro en "Mis cómics"** para mostrar solo cómics (no cuentos).
+
+**Decisiones:**
+- Sin arrastrar/redimensionar todavía (Konva.js queda para una iteración futura).
+- 1 plantilla de portada (rayos radiales). Las otras (puntos, cuadrícula retro) quedan para después.
+- El cómic no tiene chat con la Profesora Pluma (solo editor).
+
+**Pendientes:**
+- Incrustar emojis como imagen en el PDF.
+- Más plantillas de portada.
+- Arrastrar/redimensionar viñetas (Konva.js, opcional).
+- Chat con la Profesora Pluma dentro del taller de cómic.
+- Sección "Mis cuentos y cómics" en `/mi-portafolio`.
+- Probar con la alumna piloto.
 
 ## ✅ Actualización 2026-12-10 (Ajedrez: Resaltado de Movimientos)
 

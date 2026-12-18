@@ -35,7 +35,18 @@ Por favor, lee esos archivos primero y luego continuamos."
 
 2. **Resumen de sesión:** Al cerrar una sesión (por cambio de tema, por fin de jornada, o por alerta de memoria), la IA debe generar un **resumen sucinto** de todo lo relevante realizado, para que la IA que retome el trabajo entienda el contexto sin necesidad de releer todo el chat.
 
+## 📋 Resumen de la sesión del 2026-12-17
 
+**Objetivo:** Taller de Cómic (curso especial de Lenguaje).
+
+**Lo que se logró:**
+- Backend: reutiliza `producciones_alumna` con `genero: 'comic'`. No requirió cambios en el Worker.
+- Frontend: `src/pages/curso/taller-comic.astro`, `src/components/taller/TallerComic.astro`, `src/lib/taller-api.ts` (ya existía).
+- Portada con rayos SVG + 4 viñetas editables (emoji, texto, imagen opcional).
+- PDF con `pdf-lib` (texto, sin emojis; imágenes incrustadas si existen).
+- Tarjeta en Cursos Especiales de Lenguaje.
+
+**Pendientes:** emojis en PDF, más plantillas, chat del taller, portafolio, prueba con alumna piloto.
 ## 📋 Resumen de la sesión del 2026-12-17
 
 **Objetivo:** Escalar el ajedrez con motor de IA real y modo 2 jugadores.
